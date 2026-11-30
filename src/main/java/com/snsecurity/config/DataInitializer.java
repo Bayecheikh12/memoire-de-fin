@@ -84,6 +84,7 @@ public class DataInitializer implements CommandLineRunner {
     private final CategorieRepository categorieRepository;
     private final UtilisateurAdminRepository utilisateurAdminRepository;
     private final CitoyenRepository citoyenRepository;
+    private final com.snsecurity.repository.CommuneRepository communeRepository;
     private final HistoriqueStatutRepository historiqueStatutRepository;
     private final PasswordEncoder passwordEncoder;
     private final SignalementService signalementService;
@@ -121,6 +122,7 @@ public class DataInitializer implements CommandLineRunner {
         if (demoActivee) {
             Citoyen citoyen = creerCitoyenDemo(pilote);
             creerDonneesDemo(pilote, citoyen);
+            creerCommunesDemo();
         }
     }
 
@@ -277,6 +279,85 @@ public class DataInitializer implements CommandLineRunner {
             historiqueStatutRepository.save(HistoriqueStatut.builder().signalement(s)
                     .ancienStatut(StatutSignalement.EN_COURS).nouveauStatut(s.getStatut())
                     .date(cloture.isBefore(priseEnCharge) ? priseEnCharge : cloture).auteur(auteur).build());
+        }
+    }
+
+    // Communes d'exemple autour de Thiaroye-sur-Mer, pour montrer le
+    // cloisonnement et les statistiques du super-administrateur. Chacune est
+    // creee une seule fois (reperee par son code), avec ses categories par
+    // defaut, un administrateur et quelques signalements. Mbao est creee
+    // desactivee, pour montrer l'effet de la desactivation.
+    // Coordonnees approximatives (donnees de demonstration).
+    private static final List<Object[]> COMMUNES_DEMO = List.of(
+            // nom, code, active, identifiant admin, latitude, longitude, nb signalements
+            new Object[]{"Thiaroye Gare", "THIAROYE-GARE", true, "admin.thiaroyegare", 14.7575, -17.3790, 12},
+            new Object[]{"Diamaguène Sicap Mbao", "DIAMAGUENE-SICAP-MBAO", true, "admin.diamaguene", 14.7470, -17.3450, 8},
+            new Object[]{"Yeumbeul Nord", "YEUMBEUL-NORD", true, "admin.yeumbeul", 14.7800, -17.3480, 6},
+            new Object[]{"Mbao", "MBAO", false, "admin.mbao", 14.7330, -17.3200, 3});
+
+    private void creerCommunesDemo() {
+        Random aleatoire = new Random(2027);
+        for (Object[] c : COMMUNES_DEMO) {
+            String code = (String) c[1];
+            if (communeRepository.findByCode(code).isPresent()) {
+                continue;
+            }
+            Commune commune = communeRepository.save(Commune.builder()
+                    .nom((String) c[0]).code(code).actif((Boolean) c[2]).build());
+            communeService.initialiserCategories(commune);
+
+            UtilisateurAdmin admin = utilisateurAdminRepository.existsByUsername((String) c[3]) ? null
+                    : utilisateurAdminRepository.save(UtilisateurAdmin.builder()
+                            .username((String) c[3])
+                            .password(passwordEncoder.encode(agentPassword))
+                            .nomComplet("Administrateur " + commune.getNom())
+                            .role(Role.ADMIN)
+                            .commune(commune)
+                            .build());
+
+            List<Categorie> categories = categorieRepository.findByCommuneIdOrderByNomAsc(commune.getId());
+            LocalDateTime maintenant = LocalDateTime.now();
+            List<Signalement> signalements = new ArrayList<>();
+            for (int i = 0; i < (Integer) c[6]; i++) {
+                Categorie categorie = categories.get(aleatoire.nextInt(categories.size()));
+                List<String> titres = TITRES.getOrDefault(categorie.getNom(), List.of("Probleme constate dans le quartier"));
+                int ageJours = aleatoire.nextInt(200);
+                LocalDateTime dateCreation = maintenant.minusDays(ageJours).minusHours(aleatoire.nextInt(24));
+                StatutSignalement statut = statutDemo(ageJours, aleatoire);
+                Signalement s = Signalement.builder()
+                        .titre(titres.get(aleatoire.nextInt(titres.size())))
+                        .description("Signalement de demonstration a " + commune.getNom() + ".")
+                        .localisation(commune.getNom() + ", quartier " + (1 + aleatoire.nextInt(5)))
+                        .latitude((Double) c[4] + (aleatoire.nextDouble() - 0.5) * 0.012)
+                        .longitude((Double) c[5] + (aleatoire.nextDouble() - 0.5) * 0.012)
+                        .categorie(categorie)
+                        .commune(commune)
+                        .precisionCategorie(categorie.isAutre()
+                                ? PRECISIONS_AUTRE.get(aleatoire.nextInt(PRECISIONS_AUTRE.size())) : null)
+                        .statut(statut)
+                        .anonyme(true)
+                        .dateCreation(dateCreation)
+                        .build();
+                if (statut == StatutSignalement.RESOLU) {
+                    LocalDateTime resolution = dateCreation.plusDays(1 + aleatoire.nextInt(20));
+                    s.setDateResolution(resolution.isAfter(maintenant) ? maintenant : resolution);
+                    s.setReponseAdmin("Intervention realisee par les services municipaux.");
+                } else if (statut == StatutSignalement.REJETE) {
+                    s.setReponseAdmin("Ce probleme ne releve pas de la competence de la commune.");
+                } else if (statut == StatutSignalement.EN_COURS) {
+                    s.setReponseAdmin("Une equipe a ete mandatee, intervention prevue prochainement.");
+                }
+                signalements.add(s);
+            }
+            signalements.sort(Comparator.comparing(Signalement::getDateCreation));
+            for (Signalement s : signalements) {
+                Signalement enregistre = signalementService.enregistrerAvecReference(s);
+                if (admin != null) {
+                    historiqueDemo(enregistre, admin);
+                }
+            }
+            log.info("Commune de demonstration creee : {} ({} signalements, admin '{}')",
+                    commune.getNom(), signalements.size(), c[3]);
         }
     }
 

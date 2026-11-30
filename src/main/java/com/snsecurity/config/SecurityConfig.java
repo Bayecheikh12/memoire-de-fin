@@ -1,43 +1,61 @@
 package com.snsecurity.config;
 
+import java.io.IOException;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 import com.snsecurity.model.Role;
 import com.snsecurity.service.AdminUserDetailsService;
+import com.snsecurity.service.CitoyenService;
 import com.snsecurity.service.CitoyenUserDetailsService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 // Deux chaines de filtres, une par population, chacune avec sa page de
-// connexion et sa source de comptes :
-// 1. /citoyen/**     : comptes Citoyen (ROLE_CITOYEN), connexion /citoyen/connexion
-// 2. tout le reste   : back-office (SUPER_ADMIN, ADMIN, AGENT), connexion /admin/login
-// Le contexte de securite est stocke dans la meme session HTTP : un citoyen
-// connecte est reconnu sur /signaler, mais n'obtient jamais un role du back-office.
+// connexion, sa source de comptes et SA PROPRE SESSION D'AUTHENTIFICATION :
+// 1. Espace public et citoyen : /, /signaler/**, /suivi/**, /inscription,
+//    /connexion, /deconnexion, /citoyen/**. Comptes Citoyen (ROLE_CITOYEN).
+//    Deposer un signalement exige d'etre connecte (redirection vers /connexion).
+// 2. Tout le reste : back-office (SUPER_ADMIN, ADMIN, AGENT), connexion /admin/login.
+//
+// Sessions separees : chaque chaine range son contexte de securite sous une
+// cle differente de la session HTTP. Un agent connecte au back-office n'est
+// donc pas connecte cote citoyen (et inversement), et se deconnecter d'un
+// espace ne deconnecte pas l'autre.
 //
 // Protections communes aux deux chaines :
 // - CSRF actif partout (jamais desactive) : chaque formulaire Thymeleaf
 //   construit avec th:action recoit le jeton automatiquement ;
 // - mots de passe hashes en BCrypt ;
 // - identifiant de session regenere a la connexion (anti fixation de session) ;
+// - limitation des tentatives de connexion (LimiteurTentativesConnexion) ;
 // - en-tetes X-Frame-Options: DENY, Content-Security-Policy, Referrer-Policy.
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    // Cle de session du contexte citoyen (le back-office garde la cle par
+    // defaut de Spring Security, SPRING_SECURITY_CONTEXT).
+    public static final String CLE_SESSION_CITOYEN = "SN_SECURITY_CONTEXTE_CITOYEN";
 
     // Sources autorisees : le site lui-meme et les CDN deja utilises par les
     // templates (Tabler/Bootstrap, Bootstrap Icons, Leaflet, Chart.js, police).
@@ -56,6 +74,15 @@ public class SecurityConfig {
             "form-action 'self'",
             "frame-ancestors 'none'");
 
+    // Depot du contexte citoyen : sans etat (seule la cle compte), on peut
+    // donc en creer une instance partout ou il faut lire ou ecrire ce contexte
+    // (CitoyenController apres un changement de telephone ou une suppression).
+    public static HttpSessionSecurityContextRepository depotContexteCitoyen() {
+        HttpSessionSecurityContextRepository depot = new HttpSessionSecurityContextRepository();
+        depot.setSpringSecurityContextKey(CLE_SESSION_CITOYEN);
+        return depot;
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -64,26 +91,44 @@ public class SecurityConfig {
     @Bean
     @Order(1)
     public SecurityFilterChain chaineCitoyen(HttpSecurity http, CitoyenUserDetailsService citoyens,
-                                             PasswordEncoder passwordEncoder) throws Exception {
+                                             PasswordEncoder passwordEncoder,
+                                             LimiteurTentativesConnexion limiteur) throws Exception {
+        HttpSessionSecurityContextRepository depot = depotContexteCitoyen();
         http
-            .securityMatcher("/citoyen/**")
-            .authenticationProvider(fournisseur(citoyens, passwordEncoder))
+            .securityMatcher("/", "/signaler", "/signaler/**", "/suivi", "/suivi/**",
+                    "/inscription", "/connexion", "/deconnexion", "/citoyen/**")
+            .securityContext(contexte -> contexte.securityContextRepository(depot))
+            .authenticationProvider(new FournisseurAuthentificationLimite(
+                    fournisseur(citoyens, passwordEncoder), limiteur, "citoyen",
+                    identifiant -> identifiant.contains("@") ? identifiant
+                            : CitoyenService.normaliserTelephone(identifiant)))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/citoyen/inscription", "/citoyen/connexion").permitAll()
-                .anyRequest().hasRole("CITOYEN")
+                // Accueil, suivi par code (lecture seule, y compris pour les
+                // anciens signalements deposes sans compte), inscription, connexion.
+                .requestMatchers("/", "/suivi", "/suivi/**", "/inscription", "/connexion",
+                        "/citoyen/inscription", "/citoyen/connexion").permitAll()
+                // Deposer un signalement et l'espace citoyen : compte obligatoire.
+                .requestMatchers("/signaler", "/signaler/**", "/citoyen/**").hasRole("CITOYEN")
+                .anyRequest().permitAll()
             )
             .formLogin(form -> form
-                .loginPage("/citoyen/connexion")
-                .loginProcessingUrl("/citoyen/connexion")
+                .loginPage("/connexion")
+                .loginProcessingUrl("/connexion")
                 .usernameParameter("identifiant")
                 .passwordParameter("motDePasse")
+                // Retour a la page demandee (ex : /signaler), sinon "Mes signalements"
                 .defaultSuccessUrl("/citoyen/mes-signalements")
-                .failureUrl("/citoyen/connexion?erreur")
+                .failureHandler(echecConnexion("/connexion?erreur", "/connexion?bloque"))
                 .permitAll()
             )
             .logout(logout -> logout
-                .logoutUrl("/citoyen/deconnexion")
-                .logoutSuccessUrl("/citoyen/connexion?deconnecte")
+                .logoutUrl("/deconnexion")
+                // La session HTTP est conservee : seul le contexte citoyen est
+                // vide, une session back-office ouverte en parallele reste active.
+                .invalidateHttpSession(false)
+                .addLogoutHandler((requete, reponse, authentification) ->
+                        depot.saveContext(SecurityContextHolder.createEmptyContext(), requete, reponse))
+                .logoutSuccessUrl("/connexion?deconnecte")
                 .permitAll()
             );
         protectionsCommunes(http);
@@ -93,13 +138,16 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain chaineBackOffice(HttpSecurity http, AdminUserDetailsService comptes,
-                                                PasswordEncoder passwordEncoder) throws Exception {
+                                                PasswordEncoder passwordEncoder,
+                                                LimiteurTentativesConnexion limiteur) throws Exception {
+        HttpSessionSecurityContextRepository depot = new HttpSessionSecurityContextRepository();
         http
-            .authenticationProvider(fournisseur(comptes, passwordEncoder))
+            .securityContext(contexte -> contexte.securityContextRepository(depot))
+            .authenticationProvider(new FournisseurAuthentificationLimite(
+                    fournisseur(comptes, passwordEncoder), limiteur, "back-office", identifiant -> identifiant))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                        "/", "/signaler", "/signaler/**", "/suivi", "/suivi/**",
-                        "/css/**", "/js/**", "/images/**", "/webjars/**",
+                        "/css/**", "/js/**", "/images/**", "/webjars/**", "/manifest.json",
                         "/admin/login", "/acces-refuse", "/error"
                 ).permitAll()
                 // Super-administrateur : communes, administrateurs de commune,
@@ -121,11 +169,14 @@ public class SecurityConfig {
                 .loginPage("/admin/login")
                 .loginProcessingUrl("/admin/login")
                 .successHandler(redirectionSelonRole())
-                .failureUrl("/admin/login?error")
+                .failureHandler(echecConnexion("/admin/login?error", "/admin/login?bloque"))
                 .permitAll()
             )
             .logout(logout -> logout
                 .logoutUrl("/admin/logout")
+                .invalidateHttpSession(false)
+                .addLogoutHandler((requete, reponse, authentification) ->
+                        depot.saveContext(SecurityContextHolder.createEmptyContext(), requete, reponse))
                 .logoutSuccessUrl("/admin/login?logout")
                 .permitAll()
             );
@@ -155,17 +206,29 @@ public class SecurityConfig {
 
     // Fournisseur propre a chaque chaine (deux sources de comptes) : on ne
     // s'appuie pas sur la detection automatique d'un UserDetailsService unique.
-    private DaoAuthenticationProvider fournisseur(UserDetailsService source, PasswordEncoder passwordEncoder) {
+    private AuthenticationProvider fournisseur(UserDetailsService source, PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider fournisseur = new DaoAuthenticationProvider();
         fournisseur.setUserDetailsService(source);
         fournisseur.setPasswordEncoder(passwordEncoder);
         return fournisseur;
     }
 
+    // Identifiants incorrects -> urlErreur ; identifiant bloque apres trop
+    // d'echecs -> urlBloque (message dedie sur la page de connexion).
+    private AuthenticationFailureHandler echecConnexion(String urlErreur, String urlBloque) {
+        return (requete, reponse, exception) -> rediriger(requete, reponse,
+                exception instanceof LockedException ? urlBloque : urlErreur);
+    }
+
+    private static void rediriger(HttpServletRequest requete, HttpServletResponse reponse, String url)
+            throws IOException {
+        reponse.sendRedirect(requete.getContextPath() + url);
+    }
+
     // Apres connexion au back-office : le super-administrateur arrive sur son
     // espace, les admins et agents sur le tableau de bord de leur commune.
     private SimpleUrlAuthenticationSuccessHandler redirectionSelonRole() {
-        SimpleUrlAuthenticationSuccessHandler handler = new SimpleUrlAuthenticationSuccessHandler() {
+        return new SimpleUrlAuthenticationSuccessHandler() {
             @Override
             protected String determineTargetUrl(HttpServletRequest request, HttpServletResponse response,
                                                 Authentication authentication) {
@@ -175,6 +238,5 @@ public class SecurityConfig {
                 return superAdmin ? "/super-admin" : "/admin/dashboard";
             }
         };
-        return handler;
     }
 }

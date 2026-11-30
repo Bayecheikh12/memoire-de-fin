@@ -19,10 +19,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Compte citoyen (facultatif : le depot sans compte reste possible, avec le
-// code de suivi). Il permet de retrouver ses signalements dans "Mes
-// signalements". Le citoyen se connecte avec son numero de telephone ou son
-// e-mail. Pas de @ToString : le hash ne doit jamais finir dans un log.
+// Compte citoyen, obligatoire pour deposer un signalement. Il permet de
+// retrouver ses signalements dans "Mes signalements". Le citoyen se connecte
+// avec son numero de telephone ou son e-mail. Pas de @ToString : le hash ne
+// doit jamais finir dans un log.
 @Entity
 @Table(name = "citoyens")
 @Getter
@@ -64,12 +64,21 @@ public class Citoyen {
     @Column(nullable = false)
     private boolean actif = true;
 
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime dateCreation;
+    // Colonne "date_creation" conservee (deja presente en base) : seul le nom
+    // Java change, aucune migration n'est necessaire.
+    @Column(name = "date_creation", nullable = false, updatable = false)
+    private LocalDateTime dateInscription;
+
+    // Date a laquelle le citoyen a coche la case de consentement au
+    // traitement de ses donnees (preuve du consentement). Null pour les
+    // comptes crees avant l'ajout de la case.
+    private LocalDateTime dateConsentement;
 
     @PrePersist
     protected void avantPersist() {
-        this.dateCreation = LocalDateTime.now();
+        if (this.dateInscription == null) {
+            this.dateInscription = LocalDateTime.now();
+        }
     }
 
     public String getNomComplet() {

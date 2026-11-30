@@ -84,6 +84,17 @@ public interface SignalementRepository extends JpaRepository<Signalement, Long>,
         Long getTotal();
     }
 
+    // Suppression d'un compte citoyen (droit a l'effacement) : ses signalements
+    // sont conserves mais deviennent anonymes et ne sont plus lies au compte.
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            update Signalement s
+            set s.anonyme = true, s.nomDeclarant = null, s.emailDeclarant = null,
+                s.telephoneDeclarant = null, s.citoyen = null
+            where s.citoyen.id = :citoyenId
+            """)
+    int anonymiserSignalementsDuCitoyen(@org.springframework.data.repository.query.Param("citoyenId") Long citoyenId);
+
     // Migration : rattache les signalements d'avant le multi-communes.
     @org.springframework.data.jpa.repository.Modifying
     @Query("update Signalement s set s.commune = :commune where s.commune is null")
