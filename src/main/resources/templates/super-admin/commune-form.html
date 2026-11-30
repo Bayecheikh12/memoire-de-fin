@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre=${communeId == null ? 'Nouvelle commune' : 'Modifier la commune'})}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar-super-admin('communes')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar-super-admin(${communeId == null ? 'Nouvelle commune' : 'Modifier la commune'})}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <a th:href="@{/super-admin/communes}" class="small text-ink-2 text-decoration-none d-inline-block mb-3">
+                <i class="bi bi-arrow-left"></i> Retour aux communes
+            </a>
+
+            <form th:action="${communeId == null} ? @{/super-admin/communes/nouvelle} : @{/super-admin/communes/{id}/modifier(id=${communeId})}"
+                  th:object="${form}" method="post" class="card card-body" style="max-width: 720px" novalidate>
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                    <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-7">
+                        <label class="form-label" for="nom">Nom de la commune <span class="text-danger">*</span></label>
+                        <input type="text" id="nom" th:field="*{nom}" class="form-control" placeholder="Ex : Yeumbeul Nord"
+                               th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label" for="code">Code <span class="text-danger">*</span></label>
+                        <input type="text" id="code" th:field="*{code}" class="form-control" placeholder="Ex : YEUMBEUL-NORD"
+                               th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'">
+                        <div class="form-text">Identifiant court, enregistré en majuscules.</div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                    </div>
+                </div>
+
+                <p th:if="${communeId == null}" class="small text-ink-2">
+                    <i class="bi bi-info-circle"></i> Les catégories par défaut (dont « Autre ») sont créées avec la commune.
+                    Vous pourrez ensuite créer son administrateur.
+                </p>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+                    <a th:href="@{/super-admin/communes}" class="btn btn-outline-primary">Annuler</a>
+                </div>
+            </form>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

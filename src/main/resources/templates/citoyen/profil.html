@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Mon profil')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="container py-5 page-etroite" id="contenu" style="--largeur: 760px">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h1 class="titre-page-centre text-start mb-1">Mon profil</h1>
+            <p class="text-ink-2 mb-0">
+                Compte créé le <span th:text="${#temporals.format(citoyen.dateInscription, 'dd/MM/yyyy')}">01/01/2026</span>
+            </p>
+        </div>
+        <a th:href="@{/citoyen/mes-signalements}" class="btn btn-outline-primary"><i class="bi bi-inboxes"></i> Mes signalements</a>
+    </div>
+
+    <div th:if="${succes}" class="alert alert-success d-flex gap-2" role="alert">
+        <i class="bi bi-check-circle" aria-hidden="true"></i><span th:text="${succes}"></span>
+    </div>
+
+    <!-- Informations personnelles -->
+    <form th:action="@{/citoyen/profil}" th:object="${form}" method="post" class="card mb-4" novalidate>
+        <div class="card-header"><h2>Mes informations</h2></div>
+        <div class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="prenom">Prénom <span class="text-danger">*</span></label>
+                    <input type="text" id="prenom" th:field="*{prenom}" class="form-control" autocomplete="given-name"
+                           th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="nom">Nom <span class="text-danger">*</span></label>
+                    <input type="text" id="nom" th:field="*{nom}" class="form-control" autocomplete="family-name"
+                           th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="telephone">Téléphone <span class="text-danger">*</span></label>
+                    <input type="tel" id="telephone" th:field="*{telephone}" class="form-control" autocomplete="tel"
+                           th:classappend="${#fields.hasErrors('telephone')} ? 'is-invalid'">
+                    <div class="form-text">Sert d'identifiant de connexion.</div>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="email">E-mail</label>
+                    <input type="email" id="email" th:field="*{email}" class="form-control" autocomplete="email"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                    <div class="form-text">Facultatif : pour être prévenu de l'avancement de vos signalements.</div>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="communeId">Commune <span class="text-danger">*</span></label>
+                    <select id="communeId" th:field="*{communeId}" class="form-select"
+                            th:classappend="${#fields.hasErrors('communeId')} ? 'is-invalid'">
+                        <option th:each="c : ${communes}" th:value="${c.id}" th:text="${c.nom}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('communeId')}" th:errors="*{communeId}"></div>
+                </div>
+            </div>
+            <p class="small text-ink-2 mt-3 mb-0">
+                Ces coordonnées sont copiées dans les nouveaux signalements que vous déposez sans rester anonyme.
+                Les signalements déjà envoyés ne changent pas.
+            </p>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+        </div>
+    </form>
+
+    <!-- Mot de passe -->
+    <form th:action="@{/citoyen/profil/mot-de-passe}" th:object="${motDePasseForm}" method="post" class="card mb-4" novalidate>
+        <div class="card-header"><h2>Changer mon mot de passe</h2></div>
+        <div class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="actuel">Mot de passe actuel <span class="text-danger">*</span></label>
+                    <input type="password" id="actuel" th:field="*{actuel}" class="form-control" autocomplete="current-password"
+                           th:classappend="${#fields.hasErrors('actuel')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('actuel')}" th:errors="*{actuel}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="nouveau">Nouveau mot de passe <span class="text-danger">*</span></label>
+                    <input type="password" id="nouveau" th:field="*{nouveau}" class="form-control" autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('nouveau')} ? 'is-invalid'">
+                    <div class="form-text">8 caractères minimum.</div>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nouveau')}" th:errors="*{nouveau}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="confirmation">Confirmer <span class="text-danger">*</span></label>
+                    <input type="password" id="confirmation" th:field="*{confirmation}" class="form-control" autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('confirmation')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmation')}" th:errors="*{confirmation}"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-key"></i> Changer le mot de passe</button>
+        </div>
+    </form>
+
+    <!-- Suppression du compte (droit a l'effacement) -->
+    <form th:action="@{/citoyen/profil/supprimer}" method="post" class="card border-danger"
+          data-confirmation="Supprimer définitivement votre compte ? Cette action est irréversible.">
+        <div class="card-header"><h2 class="text-danger">Supprimer mon compte</h2></div>
+        <div class="card-body">
+            <div th:if="${erreurSuppression}" class="alert alert-danger" th:text="${erreurSuppression}"></div>
+            <p class="small text-ink-2">
+                Votre compte et vos données personnelles (nom, téléphone, e-mail) seront effacés. Vos signalements
+                restent enregistrés pour que la mairie puisse les traiter, mais deviennent anonymes : plus personne
+                ne pourra les relier à vous, et vous ne pourrez plus les consulter dans « Mes signalements ».
+            </p>
+            <label class="form-label" for="motDePasseSuppression">Confirmez avec votre mot de passe <span class="text-danger">*</span></label>
+            <input type="password" id="motDePasseSuppression" name="motDePasse" class="form-control" required
+                   autocomplete="current-password" style="max-width: 360px">
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Supprimer définitivement mon compte</button>
+        </div>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

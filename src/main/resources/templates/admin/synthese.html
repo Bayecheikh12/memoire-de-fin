@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Synthèse trimestrielle')}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar('synthese')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar('Synthèse trimestrielle')}"></header>
+
+        <main class="page-body" id="contenu" th:with="sy=${synthese}">
+            <div class="container-xl">
+            <th:block th:replace="~{fragments/admin :: alertes}"></th:block>
+
+            <form class="d-flex flex-wrap align-items-end gap-2 mb-3 no-print" th:action="@{/admin/synthese}" method="get">
+                <div>
+                    <label class="form-label small text-ink-2" for="trimestre">Trimestre</label>
+                    <select id="trimestre" name="trimestre" class="form-select">
+                        <option th:each="t : ${#numbers.sequence(1, 4)}" th:value="${t}"
+                                th:text="${t == 1} ? '1er trimestre' : |${t}e trimestre|" th:selected="${t == sy.trimestre}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label small text-ink-2" for="annee">Année</label>
+                    <select id="annee" name="annee" class="form-select">
+                        <option th:each="a : ${annees}" th:value="${a}" th:text="${a}" th:selected="${a == sy.annee}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Afficher</button>
+                <button type="button" class="btn btn-primary ms-auto" data-action="imprimer">
+                    <i class="bi bi-printer"></i> Imprimer
+                </button>
+            </form>
+
+            <section class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 small text-ink-2 mb-2">
+                        <span>République du Sénégal</span>
+                        <span th:text="'Mairie de ' + ${communeCourante ?: @environment.getProperty('app.commune.nom')}">Mairie de Thiaroye-sur-Mer</span>
+                    </div>
+                    <h2 class="h4 fw-bold mb-1">Synthèse des plaintes et réclamations</h2>
+                    <p class="text-ink-2 mb-0">
+                        Mécanisme de gestion des plaintes (MGP) &middot;
+                        <span th:text="${sy.trimestre == 1} ? '1er trimestre' : |${sy.trimestre}e trimestre|">1er trimestre</span>
+                        <span th:text="${sy.annee}">2026</span>,
+                        du <span th:text="${#temporals.format(sy.debut, 'dd/MM/yyyy')}">01/01/2026</span>
+                        au <span th:text="${#temporals.format(sy.fin, 'dd/MM/yyyy')}">31/03/2026</span>
+                    </p>
+                </div>
+            </section>
+
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-inboxes"></i></span>
+                        <div>
+                            <div class="kpi-valeur" th:text="${sy.recus}">0</div>
+                            <div class="kpi-libelle">Plaintes reçues</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+                        <div>
+                            <div class="kpi-valeur" th:text="${sy.clotures}">0</div>
+                            <div class="kpi-libelle">Plaintes clôturées</div>
+                            <div class="kpi-detail" th:text="|${sy.resolus} fondée(s), ${sy.nonFondes} non fondée(s)|">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-alarm"></i></span>
+                        <div>
+                            <div class="kpi-valeur" th:text="|${sy.tauxDansLeDelai} %|">0 %</div>
+                            <div class="kpi-libelle">Clôturées en 21 jours</div>
+                            <div class="kpi-detail" th:text="|${sy.enRetard} plainte(s) ouverte(s) en retard|">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-stopwatch"></i></span>
+                        <div>
+                            <div class="kpi-valeur" th:text="${sy.delaiMoyenJours != null} ? |${sy.delaiMoyenJours} j| : '—'">0 j</div>
+                            <div class="kpi-libelle">Délai moyen de clôture</div>
+                            <div class="kpi-detail" th:text="|Taux de traitement : ${sy.tauxTraitement} %|">0 %</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="card">
+                <div class="card-header"><h2>Répartition par catégorie</h2></div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-sn table-synthese mb-0">
+                        <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Reçues</th>
+                            <th>Fondées (résolues)</th>
+                            <th>Non fondées</th>
+                            <th>En cours</th>
+                            <th>En retard</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${sy.parCategorie}">
+                            <td th:text="${l.categorie}">Catégorie</td>
+                            <td th:text="${l.recus}">0</td>
+                            <td th:text="${l.resolus}">0</td>
+                            <td th:text="${l.nonFondes}">0</td>
+                            <td th:text="${l.ouverts}">0</td>
+                            <td th:text="${l.enRetard}">0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(sy.parCategorie)}">
+                            <td colspan="6" class="text-center text-ink-3">Aucune plainte reçue sur ce trimestre.</td>
+                        </tr>
+                        </tbody>
+                        <tfoot th:unless="${#lists.isEmpty(sy.parCategorie)}">
+                        <tr>
+                            <td>Total</td>
+                            <td th:text="${sy.recus}">0</td>
+                            <td th:text="${sy.resolus}">0</td>
+                            <td th:text="${sy.nonFondes}">0</td>
+                            <td th:text="${sy.ouverts}">0</td>
+                            <td th:text="${sy.enRetard}">0</td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

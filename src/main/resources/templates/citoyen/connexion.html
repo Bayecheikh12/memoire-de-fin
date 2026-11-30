@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Connexion citoyen')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="connexion" id="contenu">
+    <div class="card connexion-carte">
+        <div class="card-body">
+            <h1 class="h2 mb-1">Mon compte citoyen</h1>
+            <p class="text-ink-2 mb-4">Retrouvez tous vos signalements et leur avancement.</p>
+
+            <div th:if="${param.erreur}" class="alert alert-danger d-flex gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Identifiant ou mot de passe incorrect.
+            </div>
+            <div th:if="${param.deconnecte}" class="alert alert-success d-flex gap-2" role="alert">
+                <i class="bi bi-check-circle" aria-hidden="true"></i> Vous avez été déconnecté.
+            </div>
+            <div th:if="${param.inscrit}" class="alert alert-success d-flex gap-2" role="alert">
+                <i class="bi bi-check-circle" aria-hidden="true"></i> Compte créé. Vous pouvez maintenant vous connecter.
+            </div>
+            <div th:if="${param.bloque}" class="alert alert-danger d-flex gap-2" role="alert">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <span>Trop de tentatives de connexion. Pour votre sécurité, ce compte est bloqué pendant 15 minutes.</span>
+            </div>
+            <div th:if="${param.compteSupprime}" class="alert alert-success d-flex gap-2" role="alert">
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                <span>Votre compte a été supprimé. Vos signalements restent traités par la mairie, de façon anonyme.</span>
+            </div>
+            <div th:if="${depotDemande}" class="alert alert-info d-flex gap-2" role="note">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <span>Connectez-vous ou créez un compte pour déposer un signalement.</span>
+            </div>
+
+            <form th:action="@{/connexion}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="identifiant">Téléphone ou e-mail</label>
+                    <input type="text" class="form-control" id="identifiant" name="identifiant" required autofocus
+                           autocomplete="username" placeholder="Ex : 77 123 45 67">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="motDePasse">Mot de passe</label>
+                    <input type="password" class="form-control" id="motDePasse" name="motDePasse" required
+                           autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+            </form>
+
+            <hr class="my-4">
+            <p class="small text-ink-2 mb-2">Pas encore de compte ? <a th:href="@{/inscription}">Créer un compte</a></p>
+            <p class="small text-ink-2 mb-0">Vous avez déjà un code de suivi ?
+                <a th:href="@{/suivi}">Suivre un signalement</a> sans vous connecter.</p>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Accueil')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main id="contenu">
+    <!-- Introduction : titre simple, action principale, recherche par reference -->
+    <section class="section-intro">
+        <div class="container-xl">
+            <div class="row g-5 align-items-start">
+                <div class="col-lg-7">
+                    <h1 class="titre-page">Signaler un problème à la
+                        <span th:text="'mairie de ' + ${@environment.getProperty('app.commune.nom')}">mairie de Thiaroye-sur-Mer</span></h1>
+                    <p class="texte-intro">
+                        Lampadaire en panne, route dégradée, dépôt d'ordures, canalisation bouchée : la mairie
+                        enregistre votre signalement, le traite dans un délai de 21 jours et vous répond.
+                        Vous pouvez rester anonyme.
+                    </p>
+                    <a th:href="@{/signaler}" class="btn btn-primary btn-lg">Signaler un problème</a>
+                </div>
+                <div class="col-lg-5">
+                    <form th:action="@{/suivi}" method="get" class="encart-suivi">
+                        <h2 class="h3 mb-1">Suivre un signalement</h2>
+                        <p class="text-ink-2 mb-3">Saisissez la référence reçue après l'envoi.</p>
+                        <label class="form-label" for="referenceAccueil">Référence</label>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="referenceAccueil" name="reference" class="form-control"
+                                   placeholder="Ex : 001/2026" required>
+                            <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Chiffres cles : simples, sans decoration -->
+            <dl class="chiffres">
+                <div class="chiffre">
+                    <dt>signalements reçus</dt>
+                    <dd th:text="${stats.total}">0</dd>
+                </div>
+                <div class="chiffre">
+                    <dt>problèmes résolus</dt>
+                    <dd th:text="${stats.resolus}">0</dd>
+                </div>
+                <div class="chiffre">
+                    <dt>taux de résolution</dt>
+                    <dd th:text="|${stats.tauxResolution} %|">0 %</dd>
+                </div>
+                <div class="chiffre">
+                    <dt>délai moyen de traitement</dt>
+                    <dd>
+                        <span th:if="${stats.delaiMoyenJours != null}" th:text="|${#numbers.formatDecimal(stats.delaiMoyenJours, 1, 0)} j|">0 j</span>
+                        <span th:unless="${stats.delaiMoyenJours != null}">&mdash;</span>
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <section class="section section-grise">
+        <div class="container-xl">
+            <h2 class="titre-section">Comment se passe un signalement</h2>
+            <ol class="etapes">
+                <li>
+                    <span class="etape-numero">1</span>
+                    <h3>Vous décrivez le problème</h3>
+                    <p>Catégorie, description, emplacement sur la carte et, si vous le souhaitez, des photos.</p>
+                </li>
+                <li>
+                    <span class="etape-numero">2</span>
+                    <h3>Un agent le prend en charge</h3>
+                    <p>Le service concerné le traite et change son statut au fil de l'intervention.</p>
+                </li>
+                <li>
+                    <span class="etape-numero">3</span>
+                    <h3>La mairie vous répond</h3>
+                    <p>Avec votre référence, vous voyez le statut et la réponse de la mairie, sans créer de compte.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container-xl">
+            <h2 class="titre-section">Ce que vous pouvez signaler</h2>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3" th:each="categorie : ${categories}">
+                    <a th:href="@{/signaler}" class="carte-categorie">
+                        <i class="bi" th:classappend="${categorie.icone}" aria-hidden="true"></i>
+                        <span>
+                            <span class="carte-categorie-nom" th:text="${categorie.nom}">Catégorie</span>
+                            <span class="carte-categorie-texte" th:text="${categorie.description}">Description</span>
+                            <span class="carte-categorie-compte" th:text="|${compteurs.get(categorie.id) ?: 0} signalement(s)|">0 signalement(s)</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-grise">
+        <div class="container-xl">
+            <h2 class="titre-section mb-2">Votre identité reste protégée</h2>
+            <p class="texte-limite mb-0">
+                En mode anonyme, aucune coordonnée n'est enregistrée : seule la référence permet de suivre le
+                signalement. Si vous laissez votre adresse e-mail, la mairie vous écrit à chaque changement de statut.
+            </p>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

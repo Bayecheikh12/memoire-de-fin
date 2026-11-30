@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(titre='Tableau de bord')}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar('dashboard')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar('Tableau de bord')}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <p class="text-ink-2 mb-4" sec:authorize="hasRole('AGENT')">
+                <i class="bi bi-funnel"></i> Chiffres limités à votre périmètre (vos catégories et les signalements qui vous sont assignés).
+            </p>
+
+            <!-- Indicateurs cles -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-inboxes"></i></span>
+                        <div>
+                            <div class="kpi-valeur" th:text="${stats.total}">0</div>
+                            <div class="kpi-libelle">Signalements reçus</div>
+                            <div class="kpi-detail" th:text="|${stats.nouveaux} nouveau(x)|">0 nouveau</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
+                        <div>
+                            <div class="kpi-valeur" th:text="${stats.enAttente}">0</div>
+                            <div class="kpi-libelle">À traiter</div>
+                            <div class="kpi-detail" th:text="|dont ${stats.nonAssignes} non assigné(s), ${stats.enRetard} en retard|">dont 0 non assigné</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+                        <div>
+                            <div class="kpi-valeur" th:text="|${stats.tauxResolution} %|">0 %</div>
+                            <div class="kpi-libelle">Taux de résolution</div>
+                            <div class="kpi-detail" th:text="|${stats.resolus} résolu(s)|">0 résolu</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi">
+                        <span class="kpi-icone" aria-hidden="true"><i class="bi bi-stopwatch"></i></span>
+                        <div>
+                            <div class="kpi-valeur">
+                                <span th:if="${stats.delaiMoyenJours != null}" th:text="|${stats.delaiMoyenJours} j|">0 j</span>
+                                <span th:unless="${stats.delaiMoyenJours != null}">&mdash;</span>
+                            </div>
+                            <div class="kpi-libelle">Délai moyen de résolution</div>
+                            <div class="kpi-detail">entre réception et résolution</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphiques -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-8">
+                    <section class="card h-100">
+                        <div class="card-header">
+                            <h2>Signalements reçus par mois</h2>
+                            <span class="small text-ink-3">12 derniers mois</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="graphique"><canvas id="graphMois" aria-label="Nombre de signalements reçus par mois" role="img"></canvas></div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-xl-4">
+                    <section class="card h-100">
+                        <div class="card-header"><h2>Par statut</h2></div>
+                        <div class="card-body">
+                            <div class="graphique"><canvas id="graphStatuts" aria-label="Répartition des signalements par statut" role="img"></canvas></div>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-12">
+                    <section class="card h-100">
+                        <div class="card-header"><h2>Par catégorie</h2></div>
+                        <div class="card-body">
+                            <div class="graphique-petit"><canvas id="graphCategories" aria-label="Nombre de signalements par catégorie" role="img"></canvas></div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Derniers signalements -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>Derniers signalements</h2>
+                    <a th:href="@{/admin/signalements}" class="small">Tout voir <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-sn">
+                        <thead>
+                        <tr>
+                            <th>Signalement</th>
+                            <th class="d-none d-md-table-cell">Catégorie</th>
+                            <th>Statut</th>
+                            <th class="d-none d-lg-table-cell">Reçu le</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${derniers}">
+                            <td>
+                                <a class="lien-ligne" th:href="@{/admin/signalements/{id}(id=${s.id})}" th:text="${s.titre}">Titre</a>
+                                <div class="reference" th:text="${s.reference}">001/2026</div>
+                            </td>
+                            <td class="d-none d-md-table-cell" th:text="${s.categorieAffichee}">Catégorie</td>
+                            <td><span th:replace="~{fragments/layout :: badge-statut(${s.statut})}"></span> <span th:if="${s.enRetard}" class="badge-retard" title="Délai de 21 jours dépassé"><i class="bi bi-alarm"></i>En retard</span></td>
+                            <td class="d-none d-lg-table-cell text-ink-2" th:text="${#temporals.format(s.dateCreation, 'dd/MM/yyyy')}">01/01/2026</td>
+                        </tr>
+                        <tr th:if="${derniers.isEmpty()}">
+                            <td colspan="4" class="text-center text-ink-3 py-4">Aucun signalement pour le moment.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<div th:replace="~{fragments/layout :: scripts-graphiques}"></div>
+<script type="application/json" id="donneesGraphiques" th:inline="javascript">/*[[${stats.graphiques}]]*/ {}</script>
+<script th:src="@{/js/graphiques.js}"></script>
+</body>
+</html>

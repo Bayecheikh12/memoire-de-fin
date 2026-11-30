@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Suivi de mon signalement')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="container py-5 page-etroite" id="contenu" style="--largeur: 760px">
+    <a th:href="@{/citoyen/mes-signalements}" class="small text-ink-2 text-decoration-none d-inline-block mb-3">
+        <i class="bi bi-arrow-left"></i> Retour à mes signalements
+    </a>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="reference" th:text="${signalement.reference}">001/2026</div>
+                    <h1 class="h3 mb-0" th:text="${signalement.titre}">Titre</h1>
+                </div>
+                <span th:replace="~{fragments/layout :: badge-statut(${signalement.statut})}"></span>
+            </div>
+
+            <p class="mt-3 mb-3" style="white-space: pre-line" th:text="${signalement.description}">Description</p>
+
+            <div class="row g-3 small">
+                <div class="col-12 col-sm-6">
+                    <div class="text-ink-3">Catégorie</div>
+                    <div class="fw-semibold" th:text="${signalement.categorieAffichee}">-</div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="text-ink-3">Lieu</div>
+                    <div class="fw-semibold" th:text="${signalement.localisation}">-</div>
+                </div>
+                <div class="col-6">
+                    <div class="text-ink-3">Envoyé le</div>
+                    <div class="fw-semibold" th:text="${#temporals.format(signalement.dateCreation, 'dd/MM/yyyy HH:mm')}">-</div>
+                </div>
+                <div class="col-6">
+                    <div class="text-ink-3">Échéance de traitement (21 jours)</div>
+                    <div class="fw-semibold">
+                        <span th:text="${#temporals.format(signalement.dateEcheance, 'dd/MM/yyyy')}">-</span>
+                        <span th:if="${signalement.enRetard}" class="badge-retard ms-1"><i class="bi bi-alarm"></i>En retard</span>
+                    </div>
+                </div>
+            </div>
+
+            <p th:if="${signalement.anonyme}" class="small text-ink-2 mt-3 mb-0">
+                <i class="bi bi-incognito" aria-hidden="true"></i> Envoyé en restant anonyme : la mairie ne voit pas votre identité.
+            </p>
+
+            <div class="mt-4">
+                <h2 class="h5 mb-3"><i class="bi bi-clock-history text-sn" aria-hidden="true"></i> Historique</h2>
+                <ol th:replace="~{fragments/layout :: historique(${signalement}, ${historique}, false)}"></ol>
+            </div>
+
+            <div th:if="${signalement.reponseAdmin != null and !signalement.reponseAdmin.isEmpty()}"
+                 class="message-mairie mt-4">
+                <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                <div>
+                    <div class="fw-semibold mb-1">Réponse de la mairie</div>
+                    <p class="mb-0" th:text="${signalement.reponseAdmin}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

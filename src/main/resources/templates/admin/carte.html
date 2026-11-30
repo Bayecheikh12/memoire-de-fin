@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Carte des signalements')}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar('carte')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar('Carte des signalements')}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <form id="filtresCarte" class="card card-body mb-3" th:data-url="@{/admin/carte/donnees}">
+                <div class="row g-2 align-items-end">
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small text-ink-2 mb-1" for="statut">Statut</label>
+                        <select id="statut" name="statut" class="form-select">
+                            <option value="">Tous</option>
+                            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"></option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small text-ink-2 mb-1" for="categorieId">Catégorie</label>
+                        <select id="categorieId" name="categorieId" class="form-select">
+                            <option value="">Toutes</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.nom}"></option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="small text-ink-2" aria-live="polite">
+                            <span id="compteurCarte" class="fw-semibold">0</span> signalement(s) affiché(s)
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div class="card p-2">
+                <div id="carteAdmin" class="carte-admin"></div>
+                <div class="d-flex flex-wrap gap-3 px-2 pt-2 pb-1 small text-ink-2">
+                    <span th:each="s : ${statuts}" class="d-inline-flex align-items-center gap-1">
+                        <span class="legende-point" th:style="|background:${s.couleur}|"></span>
+                        <span th:text="${s.libelle}">Statut</span>
+                    </span>
+                    <span class="ms-auto text-ink-3">Seuls les signalements avec une position GPS apparaissent.</span>
+                </div>
+            </div>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<div th:replace="~{fragments/layout :: scripts-carte}"></div>
+<script th:src="@{/js/carte-admin.js}"></script>
+</body>
+</html>

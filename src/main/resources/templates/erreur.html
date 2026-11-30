@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Erreur')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="container py-5 page-etroite" id="contenu" style="--largeur: 560px">
+    <div class="card card-body p-5 text-center">
+        <span class="icone-etat icone-etat-alerte mx-auto mb-3" aria-hidden="true">
+            <i class="bi" th:classappend="${statusCode == 403} ? 'bi-lock' : 'bi-exclamation-triangle'"></i>
+        </span>
+        <div class="code-erreur" th:text="${statusCode}">Erreur</div>
+        <p class="lead text-ink-2 mt-2" th:text="${message}">Une erreur est survenue.</p>
+        <div class="d-flex justify-content-center gap-2 mt-4">
+            <a href="javascript:history.back()" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Page précédente</a>
+            <a th:href="@{/}" class="btn btn-primary"><i class="bi bi-house"></i> Accueil</a>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

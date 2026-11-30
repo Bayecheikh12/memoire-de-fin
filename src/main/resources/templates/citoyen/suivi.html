@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Suivre un signalement')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="container py-5 page-etroite" id="contenu" style="--largeur: 680px">
+    <div class="text-center mb-4">
+        <h1 class="titre-page-centre">Suivre un signalement</h1>
+        <p class="text-ink-2">Saisissez la référence reçue lors de l'envoi.</p>
+    </div>
+
+    <form th:action="@{/suivi}" method="get" class="card card-body mb-4">
+        <label for="reference" class="visually-hidden">Référence</label>
+        <input type="text" id="reference" name="reference" class="form-control form-control-lg mb-2" placeholder="Ex : 001/2026"
+               th:value="${referenceSaisie}" required>
+        <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-search" aria-hidden="true"></i> Rechercher</button>
+    </form>
+
+    <div th:if="${introuvable}" class="alert alert-warning d-flex gap-2">
+        <i class="bi bi-exclamation-circle-fill"></i> Aucun signalement ne correspond à cette référence. Vérifiez la saisie.
+    </div>
+
+    <div th:if="${signalement != null}" class="card">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="reference" th:text="${signalement.reference}">001/2026</div>
+                    <h2 class="h3 mb-0" th:text="${signalement.titre}">Titre</h2>
+                </div>
+                <span th:replace="~{fragments/layout :: badge-statut(${signalement.statut})}"></span>
+            </div>
+
+            <!-- Frise d'avancement : Recu -> En cours -> Resolu (ou Rejete) -->
+            <div class="frise" th:with="statut=${signalement.statut.name()}">
+                <div class="frise-etape faite">
+                    <div class="rond"><i class="bi bi-inbox"></i></div>Reçu
+                </div>
+                <div class="frise-etape" th:classappend="${statut != 'NOUVEAU'} ? 'faite'">
+                    <div class="rond"><i class="bi bi-hourglass-split"></i></div>En cours
+                </div>
+                <div class="frise-etape" th:classappend="${statut == 'RESOLU' or statut == 'REJETE'} ? 'faite'">
+                    <div class="rond"><i class="bi" th:classappend="${statut == 'REJETE'} ? 'bi-x-lg' : 'bi-check-lg'"></i></div>
+                    <span th:text="${statut == 'REJETE'} ? 'Clôturé' : 'Résolu'">Résolu</span>
+                </div>
+            </div>
+
+            <div class="row g-3 small mt-2">
+                <div class="col-12 col-sm-6">
+                    <div class="text-ink-3">Catégorie</div>
+                    <div class="fw-semibold" th:text="${signalement.categorieAffichee}">-</div>
+                </div>
+                <div class="col-6 col-sm-6">
+                    <div class="text-ink-3">Soumis le</div>
+                    <div class="fw-semibold" th:text="${#temporals.format(signalement.dateCreation, 'dd/MM/yyyy HH:mm')}">-</div>
+                </div>
+                <div class="col-6 col-sm-6">
+                    <div class="text-ink-3">Dernière mise à jour</div>
+                    <div class="fw-semibold" th:text="${#temporals.format(signalement.dateMiseAJour, 'dd/MM/yyyy HH:mm')}">-</div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="text-ink-3">Échéance de traitement (21 jours)</div>
+                    <div class="fw-semibold">
+                        <span th:text="${#temporals.format(signalement.dateEcheance, 'dd/MM/yyyy')}">-</span>
+                        <span th:if="${signalement.enRetard}" class="badge-retard ms-1"><i class="bi bi-alarm"></i>En retard</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h3 class="h5 mb-3"><i class="bi bi-clock-history text-sn" aria-hidden="true"></i> Historique</h3>
+                <ol th:replace="~{fragments/layout :: historique(${signalement}, ${historique}, false)}"></ol>
+            </div>
+
+            <div th:if="${signalement.reponseAdmin != null and !signalement.reponseAdmin.isEmpty()}"
+                 class="message-mairie mt-4">
+                <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                <div>
+                    <div class="fw-semibold mb-1">Réponse de la mairie</div>
+                    <p class="mb-0" th:text="${signalement.reponseAdmin}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

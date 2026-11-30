@@ -1,0 +1,1004 @@
+/* ===================================================================
+   SN Security - feuille de style
+   Tabler 1.7.3 (bati sur Bootstrap 5.3) fournit la grille et les
+   composants ; ce fichier pose l'identite institutionnelle :
+   - bleu et blanc, contrastes AA minimum ;
+   - une seule police (Atkinson Hyperlegible) ;
+   - coins de 4 px, aucun degrade, aucune ombre, aucun flou ;
+   - un statut s'affiche toujours en texte + icone + bordure de couleur.
+   =================================================================== */
+
+:root {
+    /* Palette */
+    --sn-950: #071b3d;   /* pied de page, menu des agents */
+    --sn-900: #0b2d6b;   /* bandeau "Republique du Senegal" */
+    --sn-800: #0b3f84;   /* survol des boutons */
+    --sn-700: #0d4fa3;   /* couleur principale */
+    --sn-200: #c3d6f2;
+    --sn-100: #dde8f8;
+    --sn-50: #eef4fc;
+
+    --ink: #111a2b;
+    --ink-2: #475467;
+    --ink-3: #5f6b7d;
+    --line: #d9e0ea;
+    --surface: #ffffff;
+    --bg: #f4f6fa;
+    --focus: #1f6fe0;
+
+    --radius: 4px;
+    --police: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    /* Statuts : couleur du texte et de la bordure (contraste >= 4.5:1 sur blanc) */
+    --statut-nouveau: #1d5aa6;
+    --statut-en-cours: #8a5d00;
+    --statut-resolu: #11744f;
+    --statut-rejete: #a62b2a;
+
+    /* Variables Tabler / Bootstrap recolorees */
+    --tblr-primary: var(--sn-700);
+    --tblr-primary-rgb: 13, 79, 163;
+    --tblr-primary-fg: #ffffff;
+    --tblr-link-color: var(--sn-700);
+    --tblr-link-color-rgb: 13, 79, 163;
+    --tblr-link-hover-color: var(--sn-950);
+    --tblr-font-sans-serif: var(--police);
+    --tblr-body-font-family: var(--police);
+    --tblr-body-font-size: 1rem;
+    --tblr-body-color: var(--ink);
+    --tblr-body-bg: var(--bg);
+    --tblr-border-color: var(--line);
+    --tblr-border-radius: var(--radius);
+    --tblr-border-radius-sm: var(--radius);
+    --tblr-border-radius-lg: var(--radius);
+    --tblr-border-radius-xl: var(--radius);
+    --tblr-border-radius-pill: var(--radius);
+    --tblr-box-shadow: none;
+    --tblr-box-shadow-sm: none;
+    --tblr-box-shadow-lg: none;
+    --tblr-shadow-card: none;
+    --bs-body-font-family: var(--police);
+}
+
+/* --- Bases ------------------------------------------------------- */
+html { font-size: 16px; }
+
+body {
+    font-family: var(--police);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background-color: var(--bg);
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--police);
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0;
+}
+
+/* Aucune ombre, aucun flou, nulle part */
+*, *::before, *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+}
+
+/* Focus visible (remplace les halos d'ombre de Bootstrap) */
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.rounded, .rounded-1, .rounded-2, .rounded-3, .rounded-4 { border-radius: var(--radius) !important; }
+
+.text-ink-2 { color: var(--ink-2) !important; }
+.text-ink-3 { color: var(--ink-3) !important; }
+.text-sn { color: var(--sn-700) !important; }
+.bg-sn-50 { background-color: var(--sn-50) !important; }
+.min-w-0 { min-width: 0; }
+
+.lien-evitement {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 2000;
+    padding: .5rem 1rem;
+    background: var(--surface);
+    color: var(--sn-700);
+    border: 2px solid var(--sn-700);
+    border-radius: var(--radius);
+    font-weight: 700;
+}
+.lien-evitement:focus { top: .5rem; }
+
+/* --- Boutons ------------------------------------------------------ */
+.btn {
+    border-radius: var(--radius);
+    font-weight: 700;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn-sm { min-height: 2.25rem; padding-inline: .75rem; }
+.btn-lg { min-height: 3rem; }
+.btn-icon { padding-inline: .6rem; }
+
+.btn-primary {
+    --tblr-btn-bg: var(--sn-700);
+    --tblr-btn-border-color: var(--sn-700);
+    --tblr-btn-color: #fff;
+    --tblr-btn-hover-bg: var(--sn-800);
+    --tblr-btn-hover-border-color: var(--sn-800);
+    --tblr-btn-hover-color: #fff;
+    --tblr-btn-active-bg: var(--sn-950);
+    --tblr-btn-active-border-color: var(--sn-950);
+    background-color: var(--sn-700);
+    border-color: var(--sn-700);
+    color: #fff;
+}
+.btn-primary:hover, .btn-primary:focus-visible {
+    background-color: var(--sn-800);
+    border-color: var(--sn-800);
+    color: #fff;
+}
+
+.btn-outline-primary {
+    --tblr-btn-color: var(--sn-700);
+    --tblr-btn-border-color: var(--sn-700);
+    --tblr-btn-hover-bg: var(--sn-50);
+    --tblr-btn-hover-color: var(--sn-950);
+    --tblr-btn-hover-border-color: var(--sn-700);
+    --tblr-btn-active-bg: var(--sn-100);
+    --tblr-btn-active-color: var(--sn-950);
+    background-color: var(--surface);
+    border: 1px solid var(--sn-700);
+    color: var(--sn-700);
+}
+.btn-outline-primary:hover {
+    background-color: var(--sn-50);
+    color: var(--sn-950);
+}
+
+/* --- Formulaires -------------------------------------------------- */
+.form-label {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.form-control, .form-select, .input-group-text {
+    border-radius: var(--radius);
+    border-color: #b9c3d1;
+    min-height: 2.75rem;
+    font-size: 1rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--sn-700);
+    outline: 2px solid var(--sn-700);
+    outline-offset: 0;
+}
+
+.form-check-input:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.form-check-input:checked {
+    background-color: var(--sn-700);
+    border-color: var(--sn-700);
+}
+
+.form-text { color: var(--ink-2); }
+
+.alert {
+    border-radius: var(--radius);
+    border: 1px solid currentColor;
+    border-left-width: 4px;
+    background: var(--surface);
+}
+
+/* --- Cartes Tabler ------------------------------------------------ */
+.card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.card-header {
+    padding: .9rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 3.25rem;
+}
+
+.card-header h2, .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.card-body { padding: 1.25rem; }
+
+/* --- Badges de statut : texte + icone + bordure de couleur --------- */
+.badge-statut {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .5rem;
+    border: 1.5px solid currentColor;
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.badge-statut-nouveau { color: var(--statut-nouveau); }
+.badge-statut-en_cours { color: var(--statut-en-cours); }
+.badge-statut-resolu { color: var(--statut-resolu); }
+.badge-statut-rejete { color: var(--statut-rejete); }
+
+/* Delai de traitement de 21 jours depasse (manuel PACASEN) */
+.badge-retard {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .2rem .5rem;
+    border: 1.5px solid var(--statut-rejete);
+    border-radius: var(--radius);
+    background: var(--statut-rejete);
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.chip-categorie {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: .875rem;
+    margin: 0 .25rem .25rem 0;
+}
+
+/* --- Marque (logo) ------------------------------------------------ */
+.marque {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+.marque:hover { color: var(--ink); text-decoration: none; }
+
+.marque-logo {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius);
+    display: inline-grid;
+    place-items: center;
+    background: var(--sn-700);
+    color: #fff;
+    font-size: 1.25rem;
+}
+
+.marque-texte { display: flex; flex-direction: column; line-height: 1.2; }
+.marque-nom { font-size: 1.15rem; font-weight: 700; }
+.marque-commune { font-size: .85rem; color: var(--ink-2); }
+
+.marque-inverse, .marque-inverse:hover { color: #fff; }
+.marque-inverse .marque-commune { color: rgba(255, 255, 255, .78); }
+
+/* ===================================================================
+   Pages du citoyen
+   =================================================================== */
+.bandeau-institution {
+    background: var(--sn-900);
+    color: #fff;
+    font-size: .875rem;
+    padding: .4rem 0;
+}
+
+.entete-public {
+    background: var(--surface);
+    border-bottom: 3px solid var(--sn-700);
+}
+
+.entete-public .navbar {
+    padding: .75rem 0;
+    background: transparent;
+    min-height: auto;
+}
+
+.entete-public .nav-link {
+    color: var(--ink);
+    font-weight: 700;
+    padding: .5rem .85rem;
+}
+
+.entete-public .nav-link:hover {
+    color: var(--sn-700);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.entete-public .navbar-toggler {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.page-etroite { max-width: var(--largeur, 720px); }
+
+.titre-page {
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+}
+
+.titre-page-centre {
+    font-size: 1.75rem;
+    margin-bottom: .5rem;
+}
+
+.texte-intro {
+    font-size: 1.15rem;
+    color: var(--ink-2);
+    max-width: 38em;
+    margin-bottom: 1.75rem;
+}
+
+.texte-limite { max-width: 52em; color: var(--ink-2); }
+
+.section-intro {
+    background: var(--surface);
+    padding: 3rem 0 0;
+}
+
+.encart-suivi {
+    background: var(--sn-50);
+    border: 1px solid var(--sn-200);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+}
+
+/* Chiffres cles : nombre + libelle, separes par un filet */
+.chiffres {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem 0;
+    margin: 2.5rem 0 0;
+    padding: 2rem 0;
+    border-top: 1px solid var(--line);
+}
+
+@media (min-width: 768px) {
+    .chiffres { grid-template-columns: repeat(4, 1fr); }
+}
+
+.chiffre {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0 1rem;
+    border-left: 1px solid var(--line);
+}
+.chiffre:first-child, .chiffre:nth-child(odd) { border-left: 0; padding-left: 0; }
+@media (min-width: 768px) {
+    .chiffre:nth-child(odd) { border-left: 1px solid var(--line); padding-left: 1rem; }
+    .chiffre:first-child { border-left: 0; padding-left: 0; }
+}
+
+.chiffre dd {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--sn-900);
+    margin: 0;
+}
+
+.chiffre dt {
+    font-weight: 400;
+    color: var(--ink-2);
+}
+
+.section { padding: 3rem 0; background: var(--surface); }
+.section-grise { background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+.titre-section {
+    font-size: 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+/* Etapes : liste numerotee sous un filet bleu */
+.etapes {
+    list-style: none;
+    margin: 0;
+    padding: 1.5rem 0 0;
+    border-top: 3px solid var(--sn-700);
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .etapes { grid-template-columns: repeat(3, 1fr); }
+}
+
+.etapes h3 { font-size: 1.05rem; margin: .25rem 0 .35rem; }
+.etapes p { color: var(--ink-2); margin: 0; }
+
+.etape-numero {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--sn-700);
+}
+
+/* Categories : cadre simple, icone, texte */
+.carte-categorie {
+    height: 100%;
+    display: flex;
+    gap: .9rem;
+    align-items: flex-start;
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .15s ease;
+}
+
+.carte-categorie:hover {
+    border-color: var(--sn-700);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.carte-categorie > .bi {
+    font-size: 1.35rem;
+    color: var(--sn-700);
+    line-height: 1.2;
+}
+
+.carte-categorie-nom { display: block; font-weight: 700; }
+.carte-categorie-texte { display: block; color: var(--ink-2); margin: .15rem 0 .4rem; }
+.carte-categorie-compte { display: block; font-size: .875rem; color: var(--ink-3); }
+
+.footer-public {
+    background: var(--sn-950);
+    color: rgba(255, 255, 255, .85);
+    padding: 3rem 0 1.5rem;
+}
+
+.footer-public a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.footer-public a:hover { text-decoration: underline; }
+
+.footer-bas {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .15);
+    font-size: .875rem;
+}
+
+/* --- Formulaire de signalement ------------------------------------ */
+.bloc-formulaire { margin-bottom: 1.25rem; }
+
+.bloc-formulaire .card-header { justify-content: flex-start; }
+
+.bloc-formulaire .card-header .numero {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius);
+    display: grid;
+    place-items: center;
+    background: var(--sn-700);
+    color: #fff;
+    font-weight: 700;
+    font-size: .9rem;
+}
+
+.carte-selection {
+    height: 320px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    z-index: 0;
+}
+
+/* --- Confirmation / erreur ---------------------------------------- */
+.icone-etat {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius);
+    border: 2px solid currentColor;
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    background: var(--surface);
+}
+.icone-etat-succes { color: var(--statut-resolu); }
+.icone-etat-alerte { color: var(--statut-en-cours); }
+
+.encart-reference {
+    background: var(--sn-50);
+    border: 1px solid var(--sn-200);
+    border-radius: var(--radius);
+    padding: 1.5rem 1rem;
+}
+
+.reference-geante {
+    font-size: clamp(1.6rem, 6vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--sn-900);
+}
+
+.code-erreur {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--sn-700);
+    line-height: 1;
+}
+
+/* --- Suivi : frise des etapes ------------------------------------- */
+.frise {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 1.5rem 0 .5rem;
+}
+
+.frise::before {
+    content: "";
+    position: absolute;
+    top: 1.05rem;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: var(--line);
+}
+
+.frise-etape {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    text-align: center;
+    color: var(--ink-3);
+}
+
+.frise-etape .rond {
+    width: 2.2rem;
+    height: 2.2rem;
+    margin: 0 auto .4rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    border: 2px solid var(--line);
+}
+
+.frise-etape.faite { color: var(--sn-900); font-weight: 700; }
+
+.frise-etape.faite .rond {
+    background: var(--sn-700);
+    border-color: var(--sn-700);
+    color: #fff;
+}
+
+.message-mairie {
+    display: flex;
+    gap: .9rem;
+    padding: 1rem 1.25rem;
+    background: var(--sn-50);
+    border-left: 4px solid var(--sn-700);
+    border-radius: var(--radius);
+}
+.message-mairie > .bi { color: var(--sn-700); font-size: 1.25rem; }
+
+/* --- Connexion ---------------------------------------------------- */
+.connexion {
+    min-height: calc(100vh - 110px);
+    display: grid;
+    place-items: center;
+    padding: 3rem 1rem;
+}
+
+.connexion-carte { width: 100%; max-width: 420px; }
+.connexion-carte .card-body { padding: 1.75rem; }
+
+/* ===================================================================
+   Espace agents et administrateurs (Tabler)
+   =================================================================== */
+.admin-body { background: var(--bg); }
+
+.admin-sidebar,
+.admin-sidebar.navbar {
+    background: var(--sn-950) !important;
+    border-right: 0;
+    --tblr-navbar-color: rgba(255, 255, 255, .82);
+    --tblr-navbar-hover-color: #fff;
+    --tblr-navbar-active-color: #fff;
+}
+
+.admin-sidebar .marque { padding: .25rem 0; }
+.admin-sidebar .marque-nom { font-size: 1.05rem; }
+.admin-sidebar .marque-commune { font-size: .78rem; }
+
+.admin-sidebar .nav-section {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: rgba(255, 255, 255, .62);
+    padding: 1.25rem 1rem .4rem;
+    list-style: none;
+}
+
+.admin-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem 1rem;
+    color: rgba(255, 255, 255, .85);
+    border-left: 3px solid transparent;
+    border-radius: 0;
+}
+
+.admin-sidebar .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
+}
+
+.admin-sidebar .nav-link.active {
+    color: #fff;
+    font-weight: 700;
+    background: rgba(255, 255, 255, .1);
+    border-left-color: #fff;
+}
+
+.admin-sidebar .nav-link-icon {
+    width: 1.25rem;
+    display: inline-flex;
+    justify-content: center;
+    font-size: 1.05rem;
+    opacity: 1;
+}
+
+.admin-sidebar .navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: var(--radius);
+}
+
+.admin-profil {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+@media (min-width: 992px) {
+    .admin-sidebar .navbar-collapse {
+        flex-direction: column;
+        align-items: stretch;
+        flex-grow: 1;
+    }
+    .admin-profil { margin-top: auto; }
+}
+
+.admin-profil-nom { color: #fff; font-weight: 700; }
+.admin-profil-role { color: rgba(255, 255, 255, .7); font-size: .85rem; }
+.admin-profil .btn { color: rgba(255, 255, 255, .85); min-height: 2.5rem; }
+.admin-profil .btn:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+
+.avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius);
+    display: inline-grid;
+    place-items: center;
+    background: var(--sn-700);
+    color: #fff;
+    font-weight: 700;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.page-header {
+    margin: 0;
+    padding: 1.75rem 0 1.25rem;
+}
+
+.page-pretitle {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink-3);
+}
+
+.page-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: .15rem 0 0;
+}
+
+.page-body { margin: 0 0 2rem; }
+
+/* --- Cartes de chiffres ------------------------------------------ */
+.kpi {
+    padding: 1.1rem 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.kpi-icone {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    background: var(--sn-50);
+    color: var(--sn-700);
+}
+
+.kpi-valeur {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+}
+
+.kpi-libelle { color: var(--ink); }
+.kpi-detail { color: var(--ink-3); font-size: .875rem; }
+
+.graphique { position: relative; height: 280px; }
+.graphique-petit { position: relative; height: 230px; }
+
+/* --- Tableaux denses ---------------------------------------------- */
+.table-sn { margin: 0; font-size: .95rem; }
+
+.table-sn thead th {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ink-2);
+    font-weight: 700;
+    background: var(--sn-50);
+    border-bottom: 1px solid var(--line);
+    padding: .55rem .9rem;
+    white-space: nowrap;
+}
+
+.table-sn td {
+    padding: .55rem .9rem;
+    vertical-align: middle;
+    border-color: var(--line);
+}
+
+.table-sn tbody tr:hover { background: #f8fafd; }
+
+.lien-ligne {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.lien-ligne:hover { color: var(--sn-700); text-decoration: underline; }
+
+.reference {
+    font-family: var(--police);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .03em;
+    font-size: .875rem;
+    color: var(--ink-2);
+}
+
+.pagination .page-link {
+    color: var(--sn-700);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    display: grid;
+    place-items: center;
+}
+
+.pagination .active .page-link {
+    background: var(--sn-700);
+    border-color: var(--sn-700);
+    color: #fff;
+}
+
+/* Synthese trimestrielle */
+.table-synthese th, .table-synthese td { text-align: right; }
+.table-synthese th:first-child, .table-synthese td:first-child { text-align: left; }
+.table-synthese tfoot td { font-weight: 700; border-top: 2px solid var(--sn-700); }
+
+/* --- Cartes Leaflet ----------------------------------------------- */
+.carte-admin {
+    height: calc(100vh - 280px);
+    min-height: 420px;
+    border-radius: var(--radius);
+    z-index: 0;
+}
+
+.carte-detail {
+    height: 240px;
+    border-radius: var(--radius);
+    z-index: 0;
+}
+
+.legende-point {
+    width: .75rem;
+    height: .75rem;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(0, 0, 0, .25);
+}
+
+.leaflet-container,
+.leaflet-popup-content { font-family: var(--police); }
+
+.leaflet-bar,
+.leaflet-control-layers {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius) !important;
+}
+
+.leaflet-popup-content-wrapper { border: 1px solid var(--line); border-radius: var(--radius); }
+.leaflet-popup-tip { border: 1px solid var(--line); }
+
+/* --- Categories et comptes ---------------------------------------- */
+.icone-ronde {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius);
+    display: grid;
+    place-items: center;
+    background: var(--sn-50);
+    color: var(--sn-700);
+    font-size: 1.25rem;
+}
+
+.choix-icone input { position: absolute; opacity: 0; pointer-events: none; }
+
+.choix-icone label {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--ink-2);
+    background: var(--surface);
+}
+
+.choix-icone input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.choix-icone input:checked + label {
+    border: 2px solid var(--sn-700);
+    background: var(--sn-50);
+    color: var(--sn-700);
+}
+
+/* Choix exclusif (role d'un compte) : l'option cochee doit se voir */
+.choix-role {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 400;
+    display: block;
+}
+
+.choix-role:hover { border-color: var(--sn-700); }
+
+.btn-check:checked + .choix-role {
+    border: 2px solid var(--sn-700);
+    background: var(--sn-50);
+    color: var(--sn-950);
+}
+
+.btn-check:focus-visible + .choix-role { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* --- Mouvement reduit --------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* --- Impression --------------------------------------------------- */
+@media print {
+    .admin-sidebar, .page-header, .no-print { display: none !important; }
+    .page-wrapper { margin: 0 !important; }
+    body { background: #fff !important; }
+    .card { border: 1px solid #999 !important; }
+}
+
+/* ---------- Historique des statuts (detail admin, suivi citoyen) ---------- */
+.historique-statuts { position: relative; }
+.historique-etape {
+    position: relative;
+    display: flex;
+    gap: .75rem;
+    padding-bottom: 1rem;
+}
+.historique-etape:last-child { padding-bottom: 0; }
+/* Trait vertical qui relie les etapes */
+.historique-etape:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+}
+.historique-point {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+}
+.historique-point-nouveau { border-color: var(--statut-nouveau); color: var(--statut-nouveau); }
+.historique-point-en_cours { border-color: var(--statut-en-cours); color: var(--statut-en-cours); }
+.historique-point-resolu { border-color: var(--statut-resolu); color: var(--statut-resolu); }
+.historique-point-rejete { border-color: var(--statut-rejete); color: var(--statut-rejete); }
+
+/* ---------- Telephone (moins de 576 px) ---------- */
+@media (max-width: 575.98px) {
+    /* Tabler ne laisse que 8 px sur les cotes : trop peu pour les grilles
+       Bootstrap (g-4, g-5), qui debordaient et creaient un defilement
+       horizontal. 16 px de marge, et des espacements de grille reduits. */
+    .container, .container-xl, .container-fluid { --tblr-gutter-x: 2rem; }
+    .row.g-5 { --tblr-gutter-x: 2rem; --tblr-gutter-y: 2rem; }
+
+    /* Boutons d'action pleine largeur, faciles a toucher */
+    .page-etroite .btn-lg { width: 100%; }
+    .page-etroite h1 { font-size: 1.6rem; }
+
+    /* Champs de saisie a 16 px : evite le zoom automatique d'iOS */
+    .form-control, .form-select { font-size: 1rem; }
+
+    /* Carte du formulaire un peu moins haute sur petit ecran */
+    .carte-selection { height: 260px; }
+}
+
+/* Liste "Mes signalements" sur telephone : une carte par signalement */
+.liste-mobile li + li { margin-top: .75rem; }
+.carte-signalement {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: 1rem;
+    color: inherit;
+    text-decoration: none;
+}
+.carte-signalement:hover, .carte-signalement:focus-visible { border-color: var(--focus); }
+.carte-signalement-titre { font-weight: 700; color: var(--ink); }
+.carte-signalement-suivi { color: var(--tblr-link-color); font-weight: 700; font-size: .9rem; }

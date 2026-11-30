@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(titre='Détail du signalement')}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar('signalements')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar('Détail du signalement')}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <a th:href="@{/admin/signalements}" class="small text-ink-2 text-decoration-none d-inline-block mb-3">
+                <i class="bi bi-arrow-left"></i> Retour à la liste
+            </a>
+
+            <th:block th:replace="~{fragments/admin :: alertes}"></th:block>
+
+            <div class="row g-3">
+                <!-- Colonne principale -->
+                <div class="col-xl-8">
+                    <section class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <div class="reference mb-1" th:text="${signalement.reference}">001/2026</div>
+                                    <h2 class="h4 fw-bold mb-0" th:text="${signalement.titre}">Titre</h2>
+                                </div>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <span th:if="${signalement.enRetard}" class="badge-retard" title="Délai de 21 jours dépassé"><i class="bi bi-alarm"></i>En retard</span>
+                                    <span th:replace="~{fragments/layout :: badge-statut(${signalement.statut})}"></span>
+                                </div>
+                            </div>
+
+                            <p class="mt-3 mb-4" style="white-space: pre-line" th:text="${signalement.description}">Description</p>
+
+                            <div class="row g-3 small">
+                                <div class="col-6 col-md-3">
+                                    <div class="text-ink-3">Catégorie</div>
+                                    <div class="fw-semibold" th:text="${signalement.categorieAffichee}">-</div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="text-ink-3">Reçu le</div>
+                                    <div class="fw-semibold" th:text="${#temporals.format(signalement.dateCreation, 'dd/MM/yyyy HH:mm')}">-</div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="text-ink-3">Échéance (21 jours)</div>
+                                    <div class="fw-semibold" th:classappend="${signalement.enRetard} ? 'text-danger'"
+                                         th:text="${#temporals.format(signalement.dateEcheance, 'dd/MM/yyyy')}">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card mb-3">
+                        <div class="card-header">
+                            <h2><i class="bi bi-geo-alt text-sn"></i> Localisation</h2>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-3" th:text="${signalement.localisation}">Lieu</p>
+                            <div th:if="${signalement.geolocalise}" id="carteDetail" class="carte-detail"
+                                 th:data-lat="${signalement.latitude}" th:data-lng="${signalement.longitude}"
+                                 th:data-couleur="${signalement.statut.couleur}"></div>
+                            <p th:unless="${signalement.geolocalise}" class="small text-ink-3 mb-0">
+                                <i class="bi bi-info-circle"></i> Le citoyen n'a pas indiqué de position sur la carte.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="card mb-3">
+                        <div class="card-header">
+                            <h2><i class="bi bi-clock-history text-sn"></i> Historique des statuts</h2>
+                        </div>
+                        <div class="card-body">
+                            <ol th:replace="~{fragments/layout :: historique(${signalement}, ${historique}, true)}"></ol>
+                        </div>
+                    </section>
+
+                    <section class="card" th:if="${not signalement.fichiers.isEmpty()}">
+                        <div class="card-header">
+                            <h2><i class="bi bi-paperclip text-sn"></i> Pièces jointes</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-sm-6" th:each="fichier : ${signalement.fichiers}">
+                                    <a th:href="@{/uploads/{nom}(nom=${fichier.nomStocke})}" target="_blank" rel="noopener"
+                                       class="d-flex align-items-center gap-2 p-2 border rounded-3 text-decoration-none">
+                                        <i class="bi fs-4 text-sn"
+                                           th:classappend="${fichier.typeMime == 'application/pdf'} ? 'bi-file-earmark-pdf' : 'bi-file-earmark-image'"></i>
+                                        <span class="text-truncate text-body" th:text="${fichier.nomOriginal}">fichier</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Colonne d'actions -->
+                <div class="col-xl-4">
+                    <section class="card mb-3">
+                        <div class="card-header"><h2>Traitement</h2></div>
+                        <div class="card-body">
+                            <form th:action="@{/admin/signalements/{id}/statut(id=${signalement.id})}" method="post">
+                                <label class="form-label small text-ink-2" for="statut">Statut</label>
+                                <select id="statut" name="statut" class="form-select mb-3">
+                                    <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"
+                                            th:selected="${s == signalement.statut}"></option>
+                                </select>
+                                <label class="form-label small text-ink-2" for="reponseAdmin">Message au citoyen <span class="text-danger">*</span></label>
+                                <div class="form-text mt-0 mb-1">Obligatoire à chaque mise à jour : le citoyen le voit sur sa page de suivi et le reçoit par e-mail s'il en a laissé un. Pour « Résolu » ou « Non fondé », indiquez le motif.</div>
+                                <textarea id="reponseAdmin" name="reponseAdmin" class="form-control mb-3" rows="4" required
+                                          placeholder="Visible par le citoyen sur la page de suivi"
+                                          th:text="${signalement.reponseAdmin}"></textarea>
+                                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2"></i> Mettre à jour</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <section class="card mb-3">
+                        <div class="card-header"><h2>Agent responsable</h2></div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <th:block th:if="${signalement.agentAssigne != null}">
+                                    <span class="avatar" th:text="${signalement.agentAssigne.nomAffiche.substring(0, 1)}">A</span>
+                                    <div>
+                                        <div class="fw-semibold" th:text="${signalement.agentAssigne.nomAffiche}">Agent</div>
+                                        <div class="small text-ink-3" th:text="${signalement.agentAssigne.role.libelle}">Agent</div>
+                                    </div>
+                                </th:block>
+                                <span th:unless="${signalement.agentAssigne != null}" class="text-ink-3">
+                                    <i class="bi bi-person-dash"></i> Personne n'est encore assigné.
+                                </span>
+                            </div>
+
+                            <form th:if="${signalement.agentAssigne == null or signalement.agentAssigne.username != #authentication.name}"
+                                  th:action="@{/admin/signalements/{id}/prendre-en-charge(id=${signalement.id})}" method="post" class="mb-3">
+                                <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-hand-index"></i> Prendre en charge</button>
+                            </form>
+
+                            <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/signalements/{id}/assigner(id=${signalement.id})}" method="post">
+                                <label class="form-label small text-ink-2" for="agentId">Assigner à</label>
+                                <div class="input-group">
+                                    <select id="agentId" name="agentId" class="form-select">
+                                        <option value="">— Personne —</option>
+                                        <option th:each="a : ${agents}" th:value="${a.id}"
+                                                th:text="|${a.nomAffiche} (${a.role.libelle})|"
+                                                th:selected="${signalement.agentAssigne != null and a.id == signalement.agentAssigne.id}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">OK</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header"><h2>Déclarant</h2></div>
+                        <div class="card-body small">
+                            <!-- Uniquement DeclarantVue (masquee cote service), jamais l'entite -->
+                            <p th:if="${declarant.anonyme}" class="text-ink-2 mb-0">
+                                <i class="bi bi-incognito"></i> <strong th:text="${declarant.libelle}">Citoyen anonyme</strong> :
+                                le citoyen a choisi de ne pas communiquer son identité à la mairie.
+                            </p>
+                            <dl class="row mb-0" th:unless="${declarant.anonyme}">
+                                <dt class="col-4 text-ink-3 fw-normal">Nom</dt>
+                                <dd class="col-8" th:text="${declarant.libelle}">-</dd>
+                                <dt class="col-4 text-ink-3 fw-normal">Email</dt>
+                                <dd class="col-8 text-break">
+                                    <a th:if="${declarant.email != null}" th:href="|mailto:${declarant.email}|" th:text="${declarant.email}">-</a>
+                                    <span th:unless="${declarant.email != null}">Non fourni</span>
+                                </dd>
+                                <dt class="col-4 text-ink-3 fw-normal">Téléphone</dt>
+                                <dd class="col-8 mb-0" th:text="${declarant.telephone ?: 'Non fourni'}">-</dd>
+                            </dl>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<div th:replace="~{fragments/layout :: scripts-carte}"></div>
+<script th:src="@{/js/carte-detail.js}"></script>
+</body>
+</html>

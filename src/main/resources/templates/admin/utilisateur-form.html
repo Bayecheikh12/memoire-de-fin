@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre=${utilisateurId == null ? 'Nouveau compte' : 'Modifier le compte'})}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar('utilisateurs')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar(${utilisateurId == null ? 'Nouveau compte' : 'Modifier le compte'})}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <a th:href="@{/admin/utilisateurs}" class="small text-ink-2 text-decoration-none d-inline-block mb-3">
+                <i class="bi bi-arrow-left"></i> Retour aux utilisateurs
+            </a>
+
+            <form th:action="${utilisateurId == null} ? @{/admin/utilisateurs/nouveau} : @{/admin/utilisateurs/{id}/modifier(id=${utilisateurId})}"
+                  th:object="${form}" method="post" class="card card-body" style="max-width: 720px" novalidate>
+
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                    <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="username">Identifiant <span class="text-danger">*</span></label>
+                        <input type="text" id="username" th:field="*{username}" class="form-control"
+                               th:readonly="${utilisateurId != null}" autocomplete="off"
+                               th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                        <div class="form-text" th:if="${utilisateurId != null}">L'identifiant ne peut pas être modifié.</div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="nomComplet">Nom complet <span class="text-danger">*</span></label>
+                        <input type="text" id="nomComplet" th:field="*{nomComplet}" class="form-control"
+                               th:classappend="${#fields.hasErrors('nomComplet')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('nomComplet')}" th:errors="*{nomComplet}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="motDePasse">
+                            Mot de passe <span th:if="${utilisateurId == null}" class="text-danger">*</span>
+                        </label>
+                        <input type="password" id="motDePasse" th:field="*{motDePasse}" class="form-control" autocomplete="new-password"
+                               th:classappend="${#fields.hasErrors('motDePasse')} ? 'is-invalid'">
+                        <div class="form-text" th:text="${utilisateurId == null} ? '8 caractères minimum.' : 'Laisser vide pour ne pas le changer.'"></div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Rôle <span class="text-danger">*</span></legend>
+                    <div class="row g-2">
+                        <div class="col-sm-6" th:each="r : ${roles}">
+                            <input type="radio" class="btn-check" th:field="*{role}" th:value="${r}" th:id="|role-${r}|">
+                            <label class="btn choix-role w-100 text-start p-3" th:for="|role-${r}|">
+                                <span class="fw-semibold d-block" th:text="${r.libelle}">Rôle</span>
+                                <span class="small text-ink-2"
+                                      th:text="${r.name() == 'ADMIN'} ? 'Accès complet, gestion des comptes et des catégories.' : 'Traite les signalements de ses catégories.'"></span>
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="mb-4" id="blocCategories">
+                    <legend class="form-label fs-6">Catégories attribuées (agents)</legend>
+                    <div class="row g-2">
+                        <div class="col-sm-6" th:each="c : ${categories}">
+                            <div class="form-check border rounded-3 p-2 ps-5">
+                                <input class="form-check-input" type="checkbox" th:field="*{categorieIds}" th:value="${c.id}">
+                                <label class="form-check-label" th:for="${#ids.prev('categorieIds')}">
+                                    <i class="bi text-sn" th:classappend="${c.icone}"></i> <span th:text="${c.nom}">Cat</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-text">Ignoré pour un administrateur, qui voit toutes les catégories.</div>
+                </fieldset>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+                    <a th:href="@{/admin/utilisateurs}" class="btn btn-outline-primary">Annuler</a>
+                </div>
+            </form>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/utilisateur-form.js}"></script>
+</body>
+</html>

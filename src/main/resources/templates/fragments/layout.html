@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titre} + ' - SN Security'">SN Security</title>
+
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
+    <!-- Installation sur telephone ("Ajouter a l'ecran d'accueil") -->
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <meta name="theme-color" content="#0a2f6b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SN Security">
+    <link rel="apple-touch-icon" th:href="@{/images/favicon.svg}">
+    <!-- Une seule police : Atkinson Hyperlegible, concue pour la lisibilite -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+
+    <!-- SRI : on verifie l'integrite des fichiers charges depuis le CDN.
+         Si jamais le CDN etait compromis et servait un fichier modifie,
+         le navigateur refuserait de l'executer (hash different).
+         Tabler 1.7.3 est bati sur Bootstrap 5.3 : grille, formulaires et
+         composants (collapse, offcanvas...) restent compatibles. -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/css/tabler.min.css"
+          integrity="sha384-uM75ETazTx1kGsXcp0gg7pqhCk4926p9+aheijMU0aVCP7IvZnASBu+RXudZFlU/"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+"
+          crossorigin="anonymous">
+    <!-- Leaflet (cartes OpenStreetMap) : CSS charge partout, le JS seulement
+         sur les pages qui affichent une carte (fragment scripts-carte). -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"
+          crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Bandeau institutionnel + en-tete des pages publiques -->
+<th:block th:fragment="navbar-citoyen">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<div class="bandeau-institution">
+    <div class="container-xl">République du Sénégal</div>
+</div>
+<header class="entete-public">
+    <nav class="navbar navbar-expand-md" aria-label="Navigation principale">
+        <div class="container-xl">
+            <a class="marque" th:href="@{/}">
+                <span class="marque-logo" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                <span class="marque-texte">
+                    <span class="marque-nom">SN Security</span>
+                    <span class="marque-commune" th:text="'Mairie de ' + ${@environment.getProperty('app.commune.nom')}">Mairie de Thiaroye-sur-Mer</span>
+                </span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navCitoyen"
+                    aria-controls="navCitoyen" aria-expanded="false" aria-label="Ouvrir le menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navCitoyen">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/signaler}">Signaler un problème</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/suivi}">Suivre un signalement</a></li>
+                    <th:block sec:authorize="hasRole('CITOYEN')">
+                        <li class="nav-item"><a class="nav-link" th:href="@{/citoyen/mes-signalements}">Mes signalements</a></li>
+                        <li class="nav-item"><a class="nav-link" th:href="@{/citoyen/profil}"><i class="bi bi-person-circle" aria-hidden="true"></i> Mon profil</a></li>
+                        <li class="nav-item">
+                            <form th:action="@{/deconnexion}" method="post" class="d-inline">
+                                <button type="submit" class="nav-link btn btn-link">Se déconnecter</button>
+                            </form>
+                        </li>
+                    </th:block>
+                    <th:block sec:authorize="!hasRole('CITOYEN')">
+                        <li class="nav-item"><a class="nav-link" th:href="@{/connexion}">Se connecter</a></li>
+                        <li class="nav-item"><a class="nav-link" th:href="@{/admin/login}">Espace des agents</a></li>
+                    </th:block>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+</th:block>
+
+<footer th:fragment="footer" class="footer-public">
+    <div class="container-xl">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="marque marque-inverse mb-3">
+                    <span class="marque-logo" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                    <span class="marque-nom">SN Security</span>
+                </div>
+                <p class="mb-0">
+                    Signalement des dysfonctionnements urbains auprès de la mairie de
+                    <span th:text="${@environment.getProperty('app.commune.nom')}">Thiaroye-sur-Mer</span>,
+                    branche du mécanisme de gestion des plaintes (MGP).
+                </p>
+            </div>
+            <div class="col-6 col-md-3">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><a th:href="@{/signaler}">Signaler un problème</a></li>
+                    <li><a th:href="@{/suivi}">Suivre un signalement</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <ul class="list-unstyled mb-0">
+                    <li><a th:href="@{/admin/login}">Espace des agents</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bas">
+            &copy; <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2026</span> SN Security, projet de fin de cycle, Licence Génie logiciel
+        </div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <!-- tabler.min.js embarque le JavaScript de Bootstrap (collapse, offcanvas...) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.3/dist/js/tabler.min.js"
+            integrity="sha384-59tX7Tlh0+oR80uC1BJJ9vgx6yZiOHw4qCqvmslqywpAxpkopj4BN/u5wvkulnur"
+            crossorigin="anonymous"></script>
+    <script th:src="@{/js/actions.js}"></script>
+</th:block>
+
+<th:block th:fragment="scripts-carte">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"
+            crossorigin="anonymous"></script>
+</th:block>
+
+<th:block th:fragment="scripts-graphiques">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+            integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
+            crossorigin="anonymous"></script>
+</th:block>
+
+<!-- Historique des statuts d'un signalement, du plus ancien au plus recent.
+     avecAuteur : true au back-office ; false cote citoyen, qui ne voit jamais
+     le nom des agents. -->
+<ol th:fragment="historique(signalement, historique, avecAuteur)" class="historique-statuts list-unstyled mb-0">
+    <li class="historique-etape">
+        <span class="historique-point" aria-hidden="true"><i class="bi bi-inbox"></i></span>
+        <div>
+            <div class="fw-semibold">Signalement reçu</div>
+            <div class="small text-ink-3" th:text="${#temporals.format(signalement.dateCreation, 'dd/MM/yyyy HH:mm')}">-</div>
+        </div>
+    </li>
+    <li class="historique-etape" th:each="h : ${historique}">
+        <span class="historique-point" aria-hidden="true"
+              th:classappend="${'historique-point-' + h.nouveauStatut.name().toLowerCase()}">
+            <i class="bi" th:classappend="${h.nouveauStatut.icone}"></i>
+        </span>
+        <div>
+            <div class="fw-semibold">
+                <span th:if="${h.ancienStatut != null}" th:text="${h.ancienStatut.libelle}">Nouveau</span>
+                <i th:if="${h.ancienStatut != null}" class="bi bi-arrow-right small" aria-label="vers"></i>
+                <span th:text="${h.nouveauStatut.libelle}">En cours</span>
+            </div>
+            <div class="small text-ink-3">
+                <span th:text="${#temporals.format(h.date, 'dd/MM/yyyy HH:mm')}">-</span>
+                <span th:if="${avecAuteur and h.auteur != null}">&middot; par <span th:text="${h.auteur}">Agent</span></span>
+            </div>
+        </div>
+    </li>
+</ol>
+
+<!-- Badge de statut reutilisable : texte + icone + bordure de couleur (jamais la couleur seule) -->
+<span th:fragment="badge-statut(statut)" class="badge-statut"
+      th:classappend="${'badge-statut-' + statut.name().toLowerCase()}">
+    <i class="bi" th:classappend="${statut.icone}" aria-hidden="true"></i><span th:text="${statut.libelle}">Statut</span>
+</span>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Connexion')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="connexion" id="contenu">
+    <div class="card connexion-carte">
+        <div class="card-body">
+            <h1 class="h2 mb-1">Espace des agents</h1>
+            <p class="text-ink-2 mb-4">Réservé aux agents et aux administrateurs de la mairie.</p>
+
+            <div th:if="${param.error}" class="alert alert-danger d-flex gap-2" role="alert">
+                <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Identifiant ou mot de passe incorrect.
+            </div>
+            <div th:if="${param.bloque}" class="alert alert-danger d-flex gap-2" role="alert">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i> Trop de tentatives de connexion : ce compte est bloqué pendant 15 minutes.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success d-flex gap-2" role="alert">
+                <i class="bi bi-check-circle" aria-hidden="true"></i> Vous avez été déconnecté.
+            </div>
+
+            <form th:action="@{/admin/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Identifiant</label>
+                    <input type="text" class="form-control" id="username" name="username" required autofocus autocomplete="username">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Mot de passe</label>
+                    <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Communes')}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar-super-admin('communes')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar-super-admin('Communes')}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <th:block th:replace="~{fragments/admin :: alertes}"></th:block>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <p class="text-ink-2 mb-0">Chaque commune a ses propres catégories, agents et signalements. Une commune désactivée ne reçoit plus de signalements.</p>
+                <a th:href="@{/super-admin/communes/nouvelle}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouvelle commune</a>
+            </div>
+
+            <section class="card">
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-sn">
+                        <thead>
+                        <tr>
+                            <th>Commune</th>
+                            <th class="d-none d-md-table-cell">Créée le</th>
+                            <th class="text-end">Signalements</th>
+                            <th class="text-end d-none d-lg-table-cell">Comptes</th>
+                            <th>État</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${lignes}" th:with="c=${l.commune}">
+                            <td>
+                                <div class="fw-semibold" th:text="${c.nom}">Commune</div>
+                                <div class="small text-ink-3" th:text="${c.code}">CODE</div>
+                            </td>
+                            <td class="d-none d-md-table-cell" th:text="${#temporals.format(c.dateCreation, 'dd/MM/yyyy')}">-</td>
+                            <td class="text-end" th:text="${l.total}">0</td>
+                            <td class="text-end d-none d-lg-table-cell small text-ink-2"
+                                th:text="|${l.administrateurs} admin, ${l.agents} agent(s)|">0</td>
+                            <td>
+                                <span th:if="${c.actif}" class="badge-statut badge-statut-resolu"><i class="bi bi-check-circle"></i>Active</span>
+                                <span th:unless="${c.actif}" class="badge-statut badge-statut-rejete"><i class="bi bi-slash-circle"></i>Désactivée</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/super-admin/communes/{id}/administrateur(id=${c.id})}" class="btn btn-sm btn-outline-primary"
+                                   title="Créer un administrateur" aria-label="Créer un administrateur pour cette commune"><i class="bi bi-person-plus"></i></a>
+                                <a th:href="@{/super-admin/communes/{id}/modifier(id=${c.id})}" class="btn btn-sm btn-outline-primary"
+                                   title="Modifier" aria-label="Modifier la commune"><i class="bi bi-pencil"></i></a>
+                                <form class="d-inline" th:action="@{/super-admin/communes/{id}/basculer-actif(id=${c.id})}" method="post"
+                                      th:attr="data-confirmation=${c.actif} ? 'Désactiver cette commune ? Ses comptes ne pourront plus se connecter.' : 'Réactiver cette commune ?'">
+                                    <button type="submit" class="btn btn-sm"
+                                            th:classappend="${c.actif} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                            th:title="${c.actif} ? 'Désactiver' : 'Activer'"
+                                            th:aria-label="${c.actif} ? 'Désactiver la commune' : 'Activer la commune'">
+                                        <i class="bi" th:classappend="${c.actif} ? 'bi-pause-circle' : 'bi-play-circle'"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

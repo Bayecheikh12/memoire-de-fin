@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Signaler un problème')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="container py-5 page-etroite" id="contenu" style="--largeur: 780px">
+    <div class="text-center mb-4">
+        <h1 class="titre-page-centre">Signaler un problème</h1>
+        <p class="text-ink-2">Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
+    </div>
+
+    <!-- Formulaire multipart (upload de fichiers) : le filtre CSRF de Spring
+         Security s'execute avant que Spring MVC n'ait parse le corps
+         multipart, donc il ne peut pas lire le token dans un champ cache
+         classique. Solution officielle : on passe le token dans l'URL,
+         ou il reste lisible quel que soit l'encodage du corps. -->
+    <form th:action="@{/signaler(${_csrf.parameterName}=${_csrf.token})}" th:object="${signalement}"
+          method="post" enctype="multipart/form-data" novalidate>
+
+        <section class="card bloc-formulaire">
+            <div class="card-header justify-content-start">
+                <span class="numero">1</span><h2>Le problème</h2>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label" for="titre">Titre <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="titre" th:field="*{titre}"
+                           th:classappend="${#fields.hasErrors('titre')} ? 'is-invalid'"
+                           placeholder="Ex : Nid de poule dangereux">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="description">Description <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="description" rows="4" th:field="*{description}"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                              placeholder="Décrivez le problème avec le plus de détails possible"></textarea>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="communeId">Commune <span class="text-danger">*</span></label>
+                    <select class="form-select" id="communeId" th:field="*{communeId}">
+                        <option value="">Choisir…</option>
+                        <option th:each="c : ${communes}" th:value="${c.id}" th:text="${c.nom}"></option>
+                    </select>
+                    <div class="form-text">Votre signalement est transmis à la mairie de cette commune.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="categorieId">Catégorie <span class="text-danger">*</span></label>
+                    <!-- Une liste par commune ; formulaire-commune.js n'affiche que
+                         celle de la commune choisie. "Autre" est toujours en dernier. -->
+                    <select class="form-select" id="categorieId" th:field="*{categorieId}"
+                            th:classappend="${#fields.hasErrors('categorieId')} ? 'is-invalid'">
+                        <option value="">Choisir…</option>
+                        <optgroup th:each="c : ${communes}" th:label="${c.nom}" th:attr="data-commune=${c.id}">
+                            <option th:each="categorie : ${categories}" th:if="${categorie.commune.id == c.id}"
+                                    th:value="${categorie.id}"
+                                    th:text="${categorie.nom}"
+                                    th:attr="data-autre=${categorie.autre}"></option>
+                        </optgroup>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('categorieId')}" th:errors="*{categorieId}"></div>
+                </div>
+
+                <!-- Affiche par formulaire.js quand "Autre" est choisie ; toujours
+                     visible si le serveur a signale une erreur sur ce champ. -->
+                <div class="mb-3" id="blocPrecision">
+                    <label class="form-label" for="precisionCategorie">Précisez le type de problème <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="precisionCategorie" th:field="*{precisionCategorie}"
+                           maxlength="100" placeholder="Ex : arbre tombé, animaux errants…"
+                           th:classappend="${#fields.hasErrors('precisionCategorie')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('precisionCategorie')}" th:errors="*{precisionCategorie}"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card bloc-formulaire">
+            <div class="card-header justify-content-start">
+                <span class="numero">2</span><h2>Où se trouve-t-il&nbsp;?</h2>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label" for="localisation">Adresse ou repère <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="localisation" th:field="*{localisation}"
+                           th:classappend="${#fields.hasErrors('localisation')} ? 'is-invalid'"
+                           placeholder="Ex : Thiaroye-sur-Mer, secteur 3, près du marché">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('localisation')}" th:errors="*{localisation}"></div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <span class="small text-ink-2"><i class="bi bi-hand-index"></i> Cliquez sur la carte pour placer le point (facultatif).</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="boutonMaPosition">
+                            <i class="bi bi-crosshair"></i> Ma position
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary d-none" id="boutonEffacerPosition">
+                            <i class="bi bi-x-lg"></i> Effacer
+                        </button>
+                    </div>
+                </div>
+                <div id="carteSelection" class="carte-selection"></div>
+                <div class="small mt-2 text-ink-3" id="textePosition" aria-live="polite">Aucune position sélectionnée.</div>
+                <input type="hidden" th:field="*{latitude}" id="latitude">
+                <input type="hidden" th:field="*{longitude}" id="longitude">
+            </div>
+        </section>
+
+        <section class="card bloc-formulaire">
+            <div class="card-header justify-content-start">
+                <span class="numero">3</span><h2>Photos ou documents</h2>
+            </div>
+            <div class="card-body">
+                <input type="file" class="form-control" id="fichiers" name="fichiers" multiple
+                       accept=".jpg,.jpeg,.png,.gif,.webp,.pdf" aria-describedby="aideFichiers">
+                <div class="form-text" id="aideFichiers">Facultatif. Images ou PDF, 10 Mo maximum par fichier.</div>
+            </div>
+        </section>
+
+        <section class="card bloc-formulaire">
+            <div class="card-header justify-content-start">
+                <span class="numero">4</span><h2>Vos coordonnées</h2>
+            </div>
+            <div class="card-body">
+                <p class="small text-ink-2">
+                    Ce signalement sera enregistré dans <a th:href="@{/citoyen/mes-signalements}">Mes signalements</a>,
+                    où vous pourrez suivre son avancement, que vous restiez anonyme ou non.
+                </p>
+
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="anonyme" th:field="*{anonyme}">
+                    <label class="form-check-label fw-semibold" for="anonyme">Rester anonyme vis-à-vis de la mairie</label>
+                    <div class="form-text">Les agents et administrateurs verront seulement « Citoyen anonyme » : ni votre nom, ni votre téléphone, ni votre e-mail.</div>
+                </div>
+
+                <!-- Masque par formulaire.js quand "anonyme" est coche. Les
+                     coordonnees viennent du compte, pas de ce formulaire. -->
+                <div id="blocDeclarant">
+                    <p class="text-ink-2 small mb-2">La mairie verra les coordonnées de votre compte, pour vous tenir informé :</p>
+                    <dl class="row small mb-0">
+                        <dt class="col-sm-3 text-ink-3 fw-normal">Nom</dt>
+                        <dd class="col-sm-9" th:text="${citoyenConnecte.nomComplet}">Awa Diop</dd>
+                        <dt class="col-sm-3 text-ink-3 fw-normal">Téléphone</dt>
+                        <dd class="col-sm-9" th:text="${citoyenConnecte.telephone}">771234567</dd>
+                        <dt class="col-sm-3 text-ink-3 fw-normal">E-mail</dt>
+                        <dd class="col-sm-9 mb-0" th:text="${citoyenConnecte.email ?: 'Non renseigné'}">-</dd>
+                    </dl>
+                    <a th:href="@{/citoyen/profil}" class="small">Modifier mes coordonnées</a>
+                </div>
+            </div>
+        </section>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-send"></i> Envoyer le signalement
+        </button>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<div th:replace="~{fragments/layout :: scripts-carte}"></div>
+<script th:src="@{/js/formulaire.js}"></script>
+<script th:src="@{/js/formulaire-commune.js}"></script>
+<script th:src="@{/js/carte-formulaire.js}"></script>
+</body>
+</html>

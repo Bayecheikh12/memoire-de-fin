@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Mes signalements')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="container py-5 page-etroite" id="contenu" style="--largeur: 860px">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <h1 class="titre-page-centre text-start mb-1">Mes signalements</h1>
+            <p class="text-ink-2 mb-0">
+                Bonjour <span th:text="${citoyen.prenom}">Awa</span> &middot;
+                <span th:text="${citoyen.commune.nom}">Thiaroye-sur-Mer</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/citoyen/profil}" class="btn btn-outline-primary"><i class="bi bi-person-circle"></i> Mon profil</a>
+            <a th:href="@{/signaler}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouveau signalement</a>
+        </div>
+    </div>
+
+    <div th:if="${signalements.isEmpty()}" class="card card-body text-center text-ink-2">
+        <p class="mb-2"><i class="bi bi-inbox fs-2" aria-hidden="true"></i></p>
+        <p class="mb-0">Vous n'avez encore envoyé aucun signalement depuis ce compte.</p>
+    </div>
+
+    <!-- Telephone : une carte par signalement, toute la carte est cliquable -->
+    <ul th:unless="${signalements.isEmpty()}" class="liste-mobile d-md-none list-unstyled mb-0">
+        <li th:each="s : ${signalements}">
+            <a th:href="@{/citoyen/mes-signalements/{id}(id=${s.id})}" class="carte-signalement card">
+                <span class="d-flex justify-content-between align-items-start gap-2">
+                    <span class="reference" th:text="${s.reference}">001/2026</span>
+                    <span th:replace="~{fragments/layout :: badge-statut(${s.statut})}"></span>
+                </span>
+                <span class="carte-signalement-titre" th:text="${s.titre}">Titre</span>
+                <span class="small text-ink-3">
+                    <span th:text="${s.categorieAffichee}">Catégorie</span>
+                    &middot; <span th:text="${#temporals.format(s.dateCreation, 'dd/MM/yyyy')}">01/01/2026</span>
+                    <span th:if="${s.anonyme}">&middot; <i class="bi bi-incognito" aria-hidden="true"></i> anonyme</span>
+                </span>
+                <span class="carte-signalement-suivi">Voir le suivi <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Ecran large : tableau -->
+    <section th:unless="${signalements.isEmpty()}" class="card d-none d-md-block">
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table table-sn">
+                <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Signalement</th>
+                    <th>Envoyé le</th>
+                    <th>Statut</th>
+                    <th class="text-end"><span class="visually-hidden">Suivi</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${signalements}">
+                    <td class="reference" th:text="${s.reference}">001/2026</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${s.titre}">Titre</div>
+                        <div class="small text-ink-3">
+                            <span th:text="${s.categorieAffichee}">Catégorie</span>
+                            <span th:if="${s.anonyme}">&middot; <i class="bi bi-incognito" aria-hidden="true"></i> anonyme</span>
+                        </div>
+                    </td>
+                    <td th:text="${#temporals.format(s.dateCreation, 'dd/MM/yyyy')}">-</td>
+                    <td><span th:replace="~{fragments/layout :: badge-statut(${s.statut})}"></span></td>
+                    <td class="text-end">
+                        <a th:href="@{/citoyen/mes-signalements/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye" aria-hidden="true"></i> Suivi
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

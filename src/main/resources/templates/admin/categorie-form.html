@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre=${categorieId == null ? 'Nouvelle catégorie' : 'Modifier la catégorie'})}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar(${categorieId == null ? 'Nouvelle catégorie' : 'Modifier la catégorie'})}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <a th:href="@{/admin/categories}" class="small text-ink-2 text-decoration-none d-inline-block mb-3">
+                <i class="bi bi-arrow-left"></i> Retour aux catégories
+            </a>
+
+            <form th:action="${categorieId == null} ? @{/admin/categories/nouvelle} : @{/admin/categories/{id}/modifier(id=${categorieId})}"
+                  th:object="${form}" method="post" class="card card-body" style="max-width: 640px" novalidate>
+
+                <div class="mb-3">
+                    <label class="form-label" for="nom">Nom <span class="text-danger">*</span></label>
+                    <input type="text" id="nom" th:field="*{nom}" class="form-control"
+                           th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'" placeholder="Ex : Eau et assainissement">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="description">Description</label>
+                    <input type="text" id="description" th:field="*{description}" class="form-control"
+                           th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                           placeholder="Courte explication affichée aux citoyens">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                </div>
+
+                <fieldset class="mb-4">
+                    <legend class="form-label fs-6">Icône</legend>
+                    <div class="d-flex flex-wrap gap-2 choix-icone">
+                        <th:block th:each="icone, iter : ${icones}">
+                            <input type="radio" th:field="*{icone}" th:value="${icone}" th:id="|icone-${iter.index}|">
+                            <label th:for="|icone-${iter.index}|" th:title="${icone}"><i class="bi" th:classappend="${icone}"></i></label>
+                        </th:block>
+                    </div>
+                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('icone')}" th:errors="*{icone}"></div>
+                </fieldset>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+                    <a th:href="@{/admin/categories}" class="btn btn-outline-primary">Annuler</a>
+                </div>
+            </form>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(titre='Créer un compte')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar-citoyen}"></div>
+
+<main class="container py-5 page-etroite" id="contenu" style="--largeur: 680px">
+    <div class="text-center mb-4">
+        <h1 class="titre-page-centre">Créer un compte citoyen</h1>
+        <p class="text-ink-2">Un compte est nécessaire pour déposer un signalement. Vous pourrez toujours rester anonyme vis-à-vis de la mairie.</p>
+    </div>
+
+    <form th:action="@{/inscription}" th:object="${form}" method="post" class="card card-body" novalidate>
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+            <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="prenom">Prénom <span class="text-danger">*</span></label>
+                <input type="text" id="prenom" th:field="*{prenom}" class="form-control" autocomplete="given-name"
+                       th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="nom">Nom <span class="text-danger">*</span></label>
+                <input type="text" id="nom" th:field="*{nom}" class="form-control" autocomplete="family-name"
+                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="telephone">Téléphone <span class="text-danger">*</span></label>
+                <input type="tel" id="telephone" th:field="*{telephone}" class="form-control" autocomplete="tel"
+                       placeholder="Ex : 77 123 45 67"
+                       th:classappend="${#fields.hasErrors('telephone')} ? 'is-invalid'">
+                <div class="form-text">Sert d'identifiant de connexion.</div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="email">E-mail</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control" autocomplete="email"
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                <div class="form-text">Facultatif.</div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="communeId">Commune <span class="text-danger">*</span></label>
+                <select id="communeId" th:field="*{communeId}" class="form-select"
+                        th:classappend="${#fields.hasErrors('communeId')} ? 'is-invalid'">
+                    <option value="">Choisir…</option>
+                    <option th:each="c : ${communes}" th:value="${c.id}" th:text="${c.nom}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('communeId')}" th:errors="*{communeId}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="motDePasse">Mot de passe <span class="text-danger">*</span></label>
+                <input type="password" id="motDePasse" th:field="*{motDePasse}" class="form-control" autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('motDePasse')} ? 'is-invalid'">
+                <div class="form-text">8 caractères minimum.</div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="confirmation">Confirmer le mot de passe <span class="text-danger">*</span></label>
+                <input type="password" id="confirmation" th:field="*{confirmation}" class="form-control" autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('confirmation')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmation')}" th:errors="*{confirmation}"></div>
+            </div>
+        </div>
+
+        <p class="small text-ink-2">
+            Vos coordonnées ne sont jamais publiées. Quand vous signalez en restant anonyme, les agents de la mairie ne
+            voient ni votre nom ni vos coordonnées, même si vous êtes connecté.
+        </p>
+
+        <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="consentement" th:field="*{consentement}"
+                   th:classappend="${#fields.hasErrors('consentement')} ? 'is-invalid'">
+            <label class="form-check-label" for="consentement">
+                J'accepte que la mairie traite mes données personnelles (nom, téléphone, e-mail, commune) pour
+                recevoir et suivre mes signalements. Je peux modifier ou supprimer mon compte à tout moment depuis
+                « Mon profil ». <span class="text-danger">*</span>
+            </label>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('consentement')}" th:errors="*{consentement}"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-person-plus"></i> Créer mon compte</button>
+        <p class="small text-ink-2 text-center mt-3 mb-0">Déjà inscrit ? <a th:href="@{/connexion}">Se connecter</a></p>
+    </form>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

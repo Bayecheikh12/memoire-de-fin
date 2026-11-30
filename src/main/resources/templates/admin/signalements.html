@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(titre='Signalements')}"></head>
+<body class="admin-body">
+<div class="page">
+    <aside th:replace="~{fragments/admin :: sidebar('signalements')}"></aside>
+
+    <div class="page-wrapper">
+        <header th:replace="~{fragments/admin :: topbar('Signalements')}"></header>
+
+        <main class="page-body" id="contenu">
+            <div class="container-xl">
+            <!-- Filtres : une seule ligne au-dessus du tableau -->
+            <form th:action="@{/admin/signalements}" method="get" class="card card-body mb-3" th:object="${filtre}">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label class="form-label small text-ink-2 mb-1" for="motCle">Recherche</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input type="text" id="motCle" th:field="*{motCle}" class="form-control"
+                                   placeholder="Titre, référence, lieu…">
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label class="form-label small text-ink-2 mb-1" for="statut">Statut</label>
+                        <select id="statut" th:field="*{statut}" class="form-select">
+                            <option value="">Tous</option>
+                            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s.libelle}"></option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <label class="form-label small text-ink-2 mb-1" for="categorieId">Catégorie</label>
+                        <select id="categorieId" th:field="*{categorieId}" class="form-select">
+                            <option value="">Toutes</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.nom}"></option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-lg-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel"></i> Filtrer</button>
+                        <a th:href="@{/admin/signalements}" class="btn btn-outline-primary" title="Réinitialiser" aria-label="Réinitialiser les filtres">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2><span th:text="${page.totalElements}">0</span> signalement(s)</h2>
+                    <a class="btn btn-sm btn-outline-primary"
+                       th:href="@{/admin/signalements/export(statut=${filtre.statut}, categorieId=${filtre.categorieId}, motCle=${filtre.motCle})}">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Exporter (Excel / CSV)
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-sn">
+                        <thead>
+                        <tr>
+                            <th>Signalement</th>
+                            <th class="d-none d-md-table-cell">Catégorie</th>
+                            <th>Statut</th>
+                            <th class="d-none d-xl-table-cell">Assigné à</th>
+                            <th class="d-none d-lg-table-cell">Reçu le</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${page.content}">
+                            <td>
+                                <a class="lien-ligne" th:href="@{/admin/signalements/{id}(id=${s.id})}" th:text="${s.titre}">Titre</a>
+                                <div class="reference">
+                                    <span th:text="${s.reference}">001/2026</span>
+                                    <span class="d-none d-sm-inline">&middot; <span th:text="${s.localisation}">Lieu</span></span>
+                                </div>
+                            </td>
+                            <td class="d-none d-md-table-cell" th:text="${s.categorieAffichee}">Catégorie</td>
+                            <td><span th:replace="~{fragments/layout :: badge-statut(${s.statut})}"></span> <span th:if="${s.enRetard}" class="badge-retard" title="Délai de 21 jours dépassé"><i class="bi bi-alarm"></i>En retard</span></td>
+                            <td class="d-none d-xl-table-cell">
+                                <span th:if="${s.agentAssigne != null}" th:text="${s.agentAssigne.nomAffiche}">Agent</span>
+                                <span th:unless="${s.agentAssigne != null}" class="text-ink-3">&mdash;</span>
+                            </td>
+                            <td class="d-none d-lg-table-cell text-ink-2" th:text="${#temporals.format(s.dateCreation, 'dd/MM/yyyy')}">01/01/2026</td>
+                        </tr>
+                        <tr th:if="${page.content.isEmpty()}">
+                            <td colspan="5" class="text-center text-ink-3 py-5">
+                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun signalement ne correspond à ces critères.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <nav th:if="${page.totalPages > 1}" aria-label="Pagination" class="mt-3">
+                <ul class="pagination justify-content-center flex-wrap">
+                    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                        <a class="page-link" aria-label="Page précédente"
+                           th:href="@{/admin/signalements(page=${page.number - 1}, statut=${filtre.statut}, categorieId=${filtre.categorieId}, motCle=${filtre.motCle})}">&laquo;</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                        th:classappend="${i == page.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/admin/signalements(page=${i}, statut=${filtre.statut}, categorieId=${filtre.categorieId}, motCle=${filtre.motCle})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                        <a class="page-link" aria-label="Page suivante"
+                           th:href="@{/admin/signalements(page=${page.number + 1}, statut=${filtre.statut}, categorieId=${filtre.categorieId}, motCle=${filtre.motCle})}">&raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        </main>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
